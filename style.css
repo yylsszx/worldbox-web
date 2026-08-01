@@ -63,11 +63,23 @@ body {
 /* ---------- 画布区 ---------- */
 #stage { position: relative; flex: 1; background: #0b1119; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
-#brush-size {
+#brush-panel {
   position: absolute; right: 12px; bottom: 12px; z-index: 5;
-  background: #101a28cc; border: 1px solid #33507a; border-radius: 6px;
-  padding: 4px 10px; font-size: 12px; color: #cfe0f2; pointer-events: none;
+  background: #101a28cc; border: 1px solid #33507a; border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; color: #cfe0f2;
+  display: flex; flex-direction: column; gap: 7px;
 }
+.brush-line { display: flex; align-items: center; gap: 8px; }
+.b-label { color: #7f93ab; font-size: 11px; }
+#brush-size { min-width: 22px; text-align: right; color: #fff; font-size: 13px; }
+#brush-range { width: 92px; accent-color: #3f7bd9; }
+.shape-btns { display: flex; gap: 4px; }
+.shape-btn {
+  background: #1c2839; color: #c8d6e8; border: 1px solid #2c3e58;
+  border-radius: 6px; padding: 2px 9px; cursor: pointer; font-size: 14px; line-height: 1.2;
+}
+.shape-btn:hover { background: #26384f; }
+.shape-btn.active { background: #3f7bd9; border-color: #6fa0ef; color: #fff; }
 #toast {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
   background: #1d2c41e6; border: 1px solid #4a6ea0; color: #eaf2fc;

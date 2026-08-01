@@ -46,13 +46,26 @@
   <!-- 画布 -->
   <main id="stage">
     <canvas id="cv"></canvas>
-    <div id="brush-size">画笔: <b>4</b></div>
+    <div id="brush-panel">
+      <div class="brush-line">
+        <span class="b-label">形状</span>
+        <div class="shape-btns">
+          <button id="shape-square" class="shape-btn active" title="方形笔刷">▦</button>
+          <button id="shape-circle" class="shape-btn" title="圆形笔刷">●</button>
+        </div>
+      </div>
+      <div class="brush-line">
+        <span class="b-label">大小</span>
+        <input id="brush-range" type="range" min="1" max="50" value="4">
+        <b id="brush-size">4</b>
+      </div>
+    </div>
     <div id="toast" class="hidden"></div>
   </main>
 
   <!-- 底栏 -->
   <footer id="bottombar">
-    <span>🖱️ 左键拖动：使用工具 · 右键拖动：擦除生物/建筑 · 滚轮：画笔大小 · Shift+滚轮：缩放 · 空格+拖动：平移</span>
+    <span>🖱️ 左键拖动：使用工具 · 右键拖动：擦除 · 滚轮：画笔大小 · Shift+滚轮：缩放 · 空格+拖动：平移 · 右下角选笔刷形状</span>
     <span id="tip"></span>
   </footer>
 </div>

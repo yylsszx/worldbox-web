@@ -46,7 +46,7 @@ const S = {
   rains: [],              // {x,y,r,life}
   particles: [], lfx: [], // 粒子 / 闪电特效
   cam: { x: W / 2, y: H / 2, zoom: 3.4, shake: 0 },
-  tool: 'grass', brush: 4, tip: '',
+  tool: 'grass', brush: 4, brushShape: 'square', tip: '',
   paused: false, speed: 1, time: 0, seed: 1,
   fps: 60, nextId: 1, nextVillage: 1,
   spawnCd: {},            // 工具出生冷却
@@ -227,9 +227,11 @@ function repaintRect(x0, y0, x1, y1) {
 function applyTerrain(cx, cy, r, type) {
   const x0 = clamp(Math.round(cx - r), 0, W - 1), x1 = clamp(Math.round(cx + r), 0, W - 1);
   const y0 = clamp(Math.round(cy - r), 0, H - 1), y1 = clamp(Math.round(cy + r), 0, H - 1);
+  const sq = S.brushShape === 'square';
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const dx = x - cx, dy = y - cy;
-    if (dx * dx + dy * dy <= r * r) {
+    const hit = sq ? Math.abs(dx) <= r && Math.abs(dy) <= r : dx * dx + dy * dy <= r * r;
+    if (hit) {
       S.tiles[y * W + x] = type;
       if (type === T_WATER || type === T_DEEP) { // 水淹建筑
         for (let i = S.buildings.length - 1; i >= 0; i--) {
@@ -1150,6 +1152,19 @@ function render(rdt) {
       ctx.stroke();
     }
   }
+  // 画笔范围预览（鼠标在画布上且非平移时显示，虚线圈/框示意笔刷）
+  if (mouse.in && !panning) {
+    const z2 = cam.zoom;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.5 / z2;
+    ctx.setLineDash([3 / z2, 2.5 / z2]);
+    if (S.brushShape === 'square') {
+      ctx.strokeRect(mouse.x - S.brush - 0.5, mouse.y - S.brush - 0.5, S.brush * 2 + 1, S.brush * 2 + 1);
+    } else {
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, S.brush + 0.5, 0, 6.29); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
   ctx.restore();
 
   // 闪电特效（屏幕空间）
@@ -1176,6 +1191,7 @@ function render(rdt) {
 /* ---------------- 输入 ---------------- */
 let drawing = false, erasing = false, panning = false, panBySpace = false, lastPan = null, spaceDown = false;
 let lastBrush = 0;
+let mouse = { x: 0, y: 0, in: false }; // 鼠标世界坐标，用于画笔范围预览
 
 function screenToWorld(sx, sy) {
   // sx/sy 为 CSS 像素，先转为物理像素再换算
@@ -1188,6 +1204,7 @@ function screenToWorld(sx, sy) {
 function onDown(e) {
   const sx = e.clientX - cv.getBoundingClientRect().left, sy = e.clientY - cv.getBoundingClientRect().top;
   const w = screenToWorld(sx, sy);
+  mouse.x = w.x; mouse.y = w.y; mouse.in = true;
   lastPan = null;
   if (e.button === 1 || (spaceDown && e.button === 0)) {
     panning = true; panBySpace = spaceDown && e.button === 0; lastPan = { sx, sy }; return;
@@ -1201,6 +1218,7 @@ function onDown(e) {
 function onMove(e) {
   const sx = e.clientX - cv.getBoundingClientRect().left, sy = e.clientY - cv.getBoundingClientRect().top;
   const w = screenToWorld(sx, sy);
+  mouse.x = w.x; mouse.y = w.y; mouse.in = true;
   if (panning && lastPan) {
     const c = S.cam, dpr = cv.width / cv.clientWidth;
     c.x -= (sx - lastPan.sx) * dpr / c.zoom; c.y -= (sy - lastPan.sy) * dpr / c.zoom;
@@ -1232,10 +1250,12 @@ cv.addEventListener('wheel', e => {
     const f = dy > 0 ? 0.88 : 1.14;
     c.zoom = clamp(c.zoom * f, 1.5, 14);
   } else {
-    S.brush = clamp(S.brush + (dy > 0 ? -1 : 1), 1, 30);
-    document.getElementById('brush-size').innerHTML = '画笔: <b>' + S.brush + '</b>';
+    S.brush = clamp(S.brush + (dy > 0 ? -1 : 1), 1, 50);
+    document.getElementById('brush-size').textContent = S.brush;
+    document.getElementById('brush-range').value = S.brush;
   }
 }, { passive: false });
+cv.addEventListener('mouseleave', () => { mouse.in = false; });
 window.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { e.preventDefault(); togglePause(); } // 暂停改为 P，空格专用于平移
   if (e.key === '1') setSpeed(1);
@@ -1352,6 +1372,23 @@ function togglePause() {
   b.classList.toggle('active', S.paused);
   b.textContent = S.paused ? '▶️' : '⏸️';
 }
+function setBrushShape(sh) {
+  S.brushShape = sh;
+  document.getElementById('shape-square').classList.toggle('active', sh === 'square');
+  document.getElementById('shape-circle').classList.toggle('active', sh === 'circle');
+}
+function initBrushUI() {
+  const range = document.getElementById('brush-range');
+  range.value = S.brush;
+  document.getElementById('brush-size').textContent = S.brush;
+  range.addEventListener('input', () => {
+    S.brush = clamp(+range.value, 1, 50);
+    document.getElementById('brush-size').textContent = S.brush;
+  });
+  setBrushShape(S.brushShape);
+  document.getElementById('shape-square').addEventListener('click', () => setBrushShape('square'));
+  document.getElementById('shape-circle').addEventListener('click', () => setBrushShape('circle'));
+}
 function updateStats() {
   const c = { human: 0, elf: 0, dwarf: 0, orc: 0, sheep: 0, cow: 0, wolf: 0, dragon: 0 };
   for (const e of S.entities) if (e.type === 'creature' && c[e.race] !== undefined) c[e.race]++;
@@ -1435,6 +1472,7 @@ function loadGame() {
 
 /* ---------------- 启动 ---------------- */
 buildToolbar();
+initBrushUI();
 genWorld();
 setSpeed(1);
 requestAnimationFrame(loop);
