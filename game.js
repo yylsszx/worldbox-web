@@ -1174,7 +1174,7 @@ function render(rdt) {
 }
 
 /* ---------------- 输入 ---------------- */
-let drawing = false, erasing = false, panning = false, lastPan = null, spaceDown = false;
+let drawing = false, erasing = false, panning = false, panBySpace = false, lastPan = null, spaceDown = false;
 let lastBrush = 0;
 
 function screenToWorld(sx, sy) {
@@ -1190,7 +1190,7 @@ function onDown(e) {
   const w = screenToWorld(sx, sy);
   lastPan = null;
   if (e.button === 1 || (spaceDown && e.button === 0)) {
-    panning = true; lastPan = { sx, sy }; return;
+    panning = true; panBySpace = spaceDown && e.button === 0; lastPan = { sx, sy }; return;
   }
   void w;
   if (e.button === 2) { erasing = true; S.tip = ''; brushAt(w.x, w.y, 'erase'); return; }
@@ -1214,8 +1214,8 @@ function onMove(e) {
   }
 }
 function onUp(e) {
-  if (e.button === 1) panning = false;
-  else if (e.button === 0 && !spaceDown) { drawing = false; panning = false; }
+  if (e.button === 1) { panning = false; panBySpace = false; lastPan = null; }
+  else if (e.button === 0) { drawing = false; panning = false; panBySpace = false; lastPan = null; }
   else if (e.button === 2) erasing = false;
 }
 cv.addEventListener('mousedown', onDown);
@@ -1244,7 +1244,13 @@ window.addEventListener('keydown', e => {
   if (e.key === '4') setSpeed(8);
   if (e.code === 'Space') { e.preventDefault(); spaceDown = true; }
 });
-window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') {
+    spaceDown = false;
+    // 空格一松开平移立即失效（即使鼠标仍按住），仅限空格发起的平移，中键平移不受影响
+    if (panBySpace) { panning = false; panBySpace = false; lastPan = null; }
+  }
+});
 window.addEventListener('resize', resize);
 
 function resize() {
