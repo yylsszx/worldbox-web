@@ -1202,8 +1202,8 @@ function onMove(e) {
   const sx = e.clientX - cv.getBoundingClientRect().left, sy = e.clientY - cv.getBoundingClientRect().top;
   const w = screenToWorld(sx, sy);
   if (panning && lastPan) {
-    const c = S.cam;
-    c.x -= (sx - lastPan.sx) / c.zoom; c.y -= (sy - lastPan.sy) / c.zoom;
+    const c = S.cam, dpr = cv.width / cv.clientWidth;
+    c.x -= (sx - lastPan.sx) * dpr / c.zoom; c.y -= (sy - lastPan.sy) * dpr / c.zoom;
     lastPan = { sx, sy };
     return;
   }
@@ -1234,12 +1234,12 @@ cv.addEventListener('wheel', e => {
   }
 }, { passive: false });
 window.addEventListener('keydown', e => {
-  if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+  if (e.code === 'KeyP') { e.preventDefault(); togglePause(); } // 暂停改为 P，空格专用于平移
   if (e.key === '1') setSpeed(1);
   if (e.key === '2') setSpeed(2);
   if (e.key === '3') setSpeed(4);
   if (e.key === '4') setSpeed(8);
-  spaceDown = e.code === 'Space';
+  if (e.code === 'Space') { e.preventDefault(); spaceDown = true; }
 });
 window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 window.addEventListener('resize', resize);
