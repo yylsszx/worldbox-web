@@ -1,0 +1,69 @@
+# 压力测试：天火 + 大量实体 + 8 倍速下帧率保持
+import json, os, sys
+from playwright.sync_api import sync_playwright
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+URL = "file://" + BASE + "/index.html"
+errors = []
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(
+        executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        headless=True,
+    )
+    page = browser.new_page(viewport={"width": 1280, "height": 760})
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(URL)
+    page.wait_for_timeout(1200)
+
+    # 找陆地
+    land = page.evaluate("""() => {
+        const S = window.__S, c = S.cam, dpr = cv.width / cv.clientWidth;
+        const rect = cv.getBoundingClientRect();
+        for (let y = 50; y < 200; y += 10) for (let x = 50; x < 200; x += 10) {
+            const t = S.tiles[y * 240 + x];
+            if (t === 3) return { x: (x+0.5-c.x)*c.zoom + cv.clientWidth/2/dpr + rect.left,
+                                   y: (y+0.5-c.y)*c.zoom + cv.clientHeight/2/dpr + rect.top };
+        }
+        return null;
+    }""")
+
+    # 画大范围森林（提供燃料）
+    page.click('button[data-tool="forest"]')
+    for dx in range(-40, 41, 14):
+        for dy in range(-30, 31, 14):
+            page.mouse.move(land["x"] + dx, land["y"] + dy)
+            page.mouse.down(); page.mouse.up()
+            page.wait_for_timeout(30)
+
+    # 放 60 只羊
+    page.click('button[data-tool="sheep"]')
+    for i in range(30):
+        page.mouse.move(land["x"] - 80 + (i % 10) * 16, land["y"] - 40 + (i // 10) * 24)
+        page.mouse.down(); page.mouse.up()
+        page.wait_for_timeout(30)
+
+    # 8 倍速 + 天火大面积点燃
+    page.evaluate("""() => { window.__S.speed = 8; }""")
+    page.click('button[data-tool="fire"]')
+    for i in range(12):
+        page.mouse.move(land["x"] - 60 + (i % 4) * 40, land["y"] - 30 + (i // 4) * 30)
+        page.mouse.down(); page.mouse.up()
+        page.wait_for_timeout(120)
+
+    # 观察 8 秒帧率与火焰数
+    samples = []
+    for i in range(8):
+        page.wait_for_timeout(1000)
+        s = page.evaluate("""() => ({ fps: window.__S.fps, fires: window.__S.fires.size,
+            pop: window.__S.entities.filter(e=>e.type==='creature').length,
+            dirts: window.__S.tiles.filter(t=>t===8).length })""")
+        samples.append(s)
+        print(s)
+    minfps = min(s["fps"] for s in samples)
+    maxfires = max(s["fires"] for s in samples)
+    print("\nmin fps=%d, max fires=%d, 无JS错误=%d" % (minfps, maxfires, len(errors)))
+    ok = minfps > 20 and len(errors) == 0
+    print("RESULT:", "PASS" if ok else "FAIL")
+    browser.close()
+    sys.exit(0 if ok else 1)
