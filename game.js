@@ -1224,12 +1224,15 @@ window.addEventListener('mouseup', onUp);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => {
   e.preventDefault();
+  // Chrome 等浏览器在按住 Shift 滚轮时把滚动量放到 deltaX（横向），
+  // deltaY 为 0，若只用 deltaY 判断会导致缩放方向永远相同（只能放大）。
+  const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
   if (e.shiftKey) {
     const c = S.cam;
-    const f = e.deltaY > 0 ? 0.88 : 1.14;
+    const f = dy > 0 ? 0.88 : 1.14;
     c.zoom = clamp(c.zoom * f, 1.5, 14);
   } else {
-    S.brush = clamp(S.brush + (e.deltaY > 0 ? -1 : 1), 1, 30);
+    S.brush = clamp(S.brush + (dy > 0 ? -1 : 1), 1, 30);
     document.getElementById('brush-size').innerHTML = '画笔: <b>' + S.brush + '</b>';
   }
 }, { passive: false });
