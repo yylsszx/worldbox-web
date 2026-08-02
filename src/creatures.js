@@ -5,6 +5,7 @@ import { RACES, isEnemy } from './races.js';
 import { joinVillage, finishBuild } from './villages.js';
 import { burst, smoke } from './particles.js';
 import { ignite } from './fires.js';
+import { sfx } from './audio.js';
 
 export function spawnCreature(race, x, y) {
   if (S.entities.length >= MAX_ENT) return null;
@@ -37,6 +38,7 @@ export function killEntity(e, silent) {
     // 出生点小血粒子
     burst(e.x, e.y, RACES[e.race] ? RACES[e.race].color : '#888', 4);
   }
+  sfx('pop');
   e.dead = true;
 }
 

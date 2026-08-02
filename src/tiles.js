@@ -1,6 +1,6 @@
 import {
   W, H, TILE_COLORS, TILE_SHADE,
-  T_FOREST, T_STONE, T_LAVA, T_SNOW, T_WATER, T_DEEP, T_GRASS, T_SAND,
+  T_FOREST, T_STONE, T_LAVA, T_SNOW, T_WATER, T_DEEP, T_GRASS, T_SAND, T_DIRT,
 } from './constants.js';
 import { S, off, octx } from './state.js';
 import { clamp, rnd2 } from './utils.js';
@@ -51,6 +51,11 @@ function drawTile(d, wpx, ox, oy, x, y) {
     if (rnd2(x, y, 7) < 0.35) putPx(d, wpx, ox + (rnd2(x, y, 12) * 6 | 0), oy + (rnd2(x, y, 13) * 6 | 0), [150, 190, 235]);
   } else if (tt === T_SAND) {
     for (let k = 0; k < 2; k++) putPx(d, wpx, ox + (rnd2(x, y, k + 20) * 6 | 0), oy + (rnd2(x, y, k + 40) * 6 | 0), [240, 226, 160]);
+  } else if (tt === T_DIRT) { // 烧焦焦土：炭块 + 灰烬
+    if (rnd2(x, y, 3) < 0.5) putPx(d, wpx, ox + (rnd2(x, y, 5) * 6 | 0), oy + (rnd2(x, y, 6) * 6 | 0), [38, 32, 26]);
+    if (rnd2(x, y, 8) < 0.4) putPx(d, wpx, ox + (rnd2(x, y, 9) * 6 | 0), oy + (rnd2(x, y, 11) * 6 | 0), [72, 62, 48]);
+    putPx(d, wpx, ox + 2, oy + 5, [52, 44, 34]);
+    putPx(d, wpx, ox + 6, oy + 2, [110, 96, 74]);
   }
 }
 // 全图生成（ImageData 一次写入）

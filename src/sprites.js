@@ -212,3 +212,47 @@ export const VOLCANO = canvasOf([
   '...RR..RR...',
   '...RR..RR...',
 ], { M: '#ff7733', R: '#4a3a28' });
+
+/* ---------------- 火焰 / 尘土 ---------------- */
+const F0 = canvasOf([
+  '..YY....',
+  '.YYOOY..',
+  '.YOOOY..',
+  'YOOYOY..',
+  'YOYOOY..',
+  'OOYYOO..',
+  'OOOOOO..',
+  '........',
+], { O: '#ff8c1e', Y: '#ffdc50' });
+const F1 = canvasOf([
+  '...YY...',
+  '..YOO...',
+  '.YOOOY..',
+  'YOOOYY..',
+  'YYOOOY..',
+  'YOOYOO..',
+  'OOOOOO..',
+  '........',
+], { O: '#ff8c1e', Y: '#ffdc50' });
+const F2 = canvasOf([
+  '.YY.....',
+  'YOYOY...',
+  'YOOOY...',
+  'YOYYOO..',
+  'OYOOOY..',
+  'OOYOOO..',
+  'OOOOOO..',
+  '........',
+], { O: '#ff8c1e', Y: '#ffdc50' });
+export const FIRE_SPRITES = [F0, F1, F2];
+
+export const DUST = canvasOf([
+  '..cccc..',
+  '.cccccc.',
+  'cccccccc',
+  'cccccccc',
+  '.cccccc.',
+  '..cccc..',
+  '...cc...',
+  '........',
+], { c: '#7a6a58' });

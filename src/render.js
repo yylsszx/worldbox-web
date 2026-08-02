@@ -2,7 +2,7 @@ import { W, H, T_LAVA } from './constants.js';
 import { S, cv, ctx, off, input } from './state.js';
 import { clamp, rnd } from './utils.js';
 import { RACES } from './races.js';
-import { SPRITES, buildingSprite, VOLCANO } from './sprites.js';
+import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, DUST } from './sprites.js';
 
 export function render(rdt) {
   const cw = cv.width, ch = cv.height;
@@ -21,27 +21,31 @@ export function render(rdt) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(off, 0, 0, off.width, off.height, 0, 0, W, H);
 
-  // 火焰
+  const fine = z > 2; // 低 zoom 俯瞰时简化细节
+  // 火焰（像素 sprite 多帧 + 光晕）
   for (const [, f] of S.fires) {
     const fx = f.x + 0.5 + Math.sin(performance.now() * 0.02 + f.x * 7) * 0.1;
     const fy = f.y + 0.4 + Math.sin(performance.now() * 0.03 + f.y * 9) * 0.08;
-    const a = 0.55 + Math.sin(performance.now() * 0.05 + f.x + f.y) * 0.25;
-    ctx.fillStyle = 'rgba(255,110,20,' + (a * 0.4).toFixed(2) + ')';
-    ctx.beginPath(); ctx.arc(fx, fy, 0.55, 0, 6.29); ctx.fill();
-    ctx.fillStyle = 'rgba(255,140,30,' + a.toFixed(2) + ')';
-    ctx.beginPath(); ctx.arc(fx, fy, 0.38, 0, 6.29); ctx.fill();
-    ctx.fillStyle = 'rgba(255,220,80,' + a.toFixed(2) + ')';
-    ctx.beginPath(); ctx.arc(fx, fy, 0.18, 0, 6.29); ctx.fill();
+    if (fine) {
+      const a = 0.5 + Math.sin(performance.now() * 0.05 + f.x + f.y) * 0.25;
+      ctx.fillStyle = 'rgba(255,110,20,' + (a * 0.3).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, 0.5, 0, 6.29); ctx.fill();
+    }
+    const fr = FIRE_SPRITES[Math.floor(performance.now() * 0.012 + f.x * 1.7 + f.y * 2.3) % FIRE_SPRITES.length];
+    ctx.drawImage(fr, fx - 0.42, fy - 0.42, 0.84, 0.84);
   }
-  // 熔岩脉动
-  {
+  if (fine) { // 熔岩脉动（双层不同相位，模拟流动）
     const vx0 = Math.max(0, cam.x - cw / 2 / z - 1) | 0, vx1 = Math.min(W - 1, cam.x + cw / 2 / z + 1) | 0;
     const vy0 = Math.max(0, cam.y - ch / 2 / z - 1) | 0, vy1 = Math.min(H - 1, cam.y + ch / 2 / z + 1) | 0;
     for (let y = vy0; y <= vy1; y++) for (let x = vx0; x <= vx1; x++) {
       if (S.tiles[y * W + x] !== T_LAVA) continue;
-      const a = 0.4 + Math.sin(performance.now() * 0.008 + x * 3 + y * 5) * 0.3;
+      const t = performance.now();
+      const a = 0.4 + Math.sin(t * 0.008 + x * 3 + y * 5) * 0.3;
       ctx.fillStyle = 'rgba(255,190,60,' + a.toFixed(2) + ')';
       ctx.beginPath(); ctx.arc(x + 0.5, y + 0.6, 0.25, 0, 6.29); ctx.fill();
+      const a2 = 0.25 + Math.sin(t * 0.013 + x * 7 + y * 3) * 0.2;
+      ctx.fillStyle = 'rgba(255,90,20,' + a2.toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(x + 0.3, y + 0.7, 0.18, 0, 6.29); ctx.fill();
     }
   }
 
@@ -74,6 +78,7 @@ export function render(rdt) {
       continue;
     }
     if (e.type === 'tornado') {
+      ctx.drawImage(DUST, e.x - 0.6, e.y - 0.15, 1.2, 0.6);
       ctx.fillStyle = 'rgba(120,110,100,0.35)';
       ctx.beginPath(); ctx.arc(e.x, e.y, 0.55, 0, 6.29); ctx.fill();
       ctx.strokeStyle = 'rgba(180,180,200,0.75)'; ctx.lineWidth = 0.18;
@@ -139,6 +144,7 @@ export function render(rdt) {
 
   // 粒子
   for (const p of S.particles) {
+    if (!fine && p.size * z < 0.5) continue;
     const a = 1 - p.t / p.life;
     ctx.globalAlpha = a;
     ctx.fillStyle = p.color;
@@ -147,7 +153,7 @@ export function render(rdt) {
   ctx.globalAlpha = 1;
 
   // 甘霖雨滴
-  for (const rn of S.rains) {
+  if (fine) for (const rn of S.rains) {
     for (let i = 0; i < 6; i++) {
       const a = rnd(0, 6.28), rr = Math.sqrt(Math.random()) * rn.r;
       ctx.strokeStyle = 'rgba(120,180,255,0.35)'; ctx.lineWidth = 0.05;
@@ -180,12 +186,16 @@ export function render(rdt) {
     ctx.strokeStyle = 'rgba(255,255,255,' + clamp(L.t / 0.3, 0, 1).toFixed(2) + ')';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    let px = sx, py = 0;
     ctx.moveTo(sx, 0);
+    const pts = [[sx, 0]];
     for (let k = 1; k <= 6; k++) {
-      ctx.lineTo(sx + rnd(-14, 14), py + ch * k / 6);
+      const nx = sx + rnd(-14, 14), ny = ch * k / 6;
+      ctx.lineTo(nx, ny); pts.push([nx, ny]);
     }
     ctx.stroke();
+    // 像素节点
+    ctx.fillStyle = 'rgba(255,255,255,' + clamp(L.t / 0.3, 0, 1).toFixed(2) + ')';
+    for (const [nx, ny] of pts) ctx.fillRect(nx - 1.5, ny - 1.5, 3, 3);
     ctx.strokeStyle = 'rgba(160,220,255,' + clamp(L.t / 0.3, 0, 1).toFixed(2) + ')';
     ctx.lineWidth = 1;
     ctx.stroke();
