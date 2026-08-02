@@ -1,0 +1,191 @@
+import { W, H, T_LAVA } from './constants.js';
+import { S, cv, ctx, off, input } from './state.js';
+import { clamp, rnd } from './utils.js';
+import { RACES } from './races.js';
+import { SPRITES, buildingSprite, VOLCANO } from './sprites.js';
+
+export function render(rdt) {
+  const cw = cv.width, ch = cv.height;
+  ctx.fillStyle = '#0b1119';
+  ctx.fillRect(0, 0, cw, ch);
+  const cam = S.cam;
+  ctx.save();
+  let shx = 0, shy = 0;
+  if (cam.shake > 0) { cam.shake = Math.max(0, cam.shake - rdt * 4); shx = rnd(-1, 1) * cam.shake * 6; shy = rnd(-1, 1) * cam.shake * 6; }
+  ctx.translate(cw / 2 + shx, ch / 2 + shy);
+  ctx.scale(cam.zoom, cam.zoom);
+  ctx.translate(-cam.x, -cam.y);
+  const z = cam.zoom;
+
+  // 瓦片（硬边像素风）
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, off.width, off.height, 0, 0, W, H);
+
+  // 火焰
+  for (const [, f] of S.fires) {
+    const fx = f.x + 0.5 + Math.sin(performance.now() * 0.02 + f.x * 7) * 0.1;
+    const fy = f.y + 0.4 + Math.sin(performance.now() * 0.03 + f.y * 9) * 0.08;
+    const a = 0.55 + Math.sin(performance.now() * 0.05 + f.x + f.y) * 0.25;
+    ctx.fillStyle = 'rgba(255,110,20,' + (a * 0.4).toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(fx, fy, 0.55, 0, 6.29); ctx.fill();
+    ctx.fillStyle = 'rgba(255,140,30,' + a.toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(fx, fy, 0.38, 0, 6.29); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,80,' + a.toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(fx, fy, 0.18, 0, 6.29); ctx.fill();
+  }
+  // 熔岩脉动
+  {
+    const vx0 = Math.max(0, cam.x - cw / 2 / z - 1) | 0, vx1 = Math.min(W - 1, cam.x + cw / 2 / z + 1) | 0;
+    const vy0 = Math.max(0, cam.y - ch / 2 / z - 1) | 0, vy1 = Math.min(H - 1, cam.y + ch / 2 / z + 1) | 0;
+    for (let y = vy0; y <= vy1; y++) for (let x = vx0; x <= vx1; x++) {
+      if (S.tiles[y * W + x] !== T_LAVA) continue;
+      const a = 0.4 + Math.sin(performance.now() * 0.008 + x * 3 + y * 5) * 0.3;
+      ctx.fillStyle = 'rgba(255,190,60,' + a.toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(x + 0.5, y + 0.6, 0.25, 0, 6.29); ctx.fill();
+    }
+  }
+
+  // 建筑（像素小屋，屋顶按种族色）
+  for (const b of S.buildings) {
+    const spr = buildingSprite(b.race, b.hall);
+    const size = b.hall ? 1.2 : 0.9;
+    ctx.drawImage(spr, b.x + 0.5 - size / 2, b.y + 0.62 - size + 0.1, size, size);
+  }
+
+  // 实体
+  for (const e of S.entities) {
+    if (e.type === 'corpse') {
+      ctx.strokeStyle = 'rgba(90,60,40,0.9)'; ctx.lineWidth = 0.08;
+      ctx.beginPath(); ctx.moveTo(e.x - 0.25, e.y); ctx.lineTo(e.x + 0.25, e.y); ctx.stroke();
+      continue;
+    }
+    if (e.type === 'meteor') {
+      ctx.fillStyle = 'rgba(255,140,40,0.55)';
+      ctx.beginPath(); ctx.arc(e.x, e.y - 0.9, 0.4, 0, 6.29); ctx.fill();
+      ctx.fillStyle = 'rgba(255,190,90,0.35)';
+      ctx.beginPath(); ctx.arc(e.x, e.y - 1.7, 0.28, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#ff8844';
+      ctx.beginPath(); ctx.arc(e.x, e.y, 0.55, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#ffdd66';
+      ctx.beginPath(); ctx.arc(e.x, e.y, 0.3, 0, 6.29); ctx.fill();
+      continue;
+    }
+    if (e.type === 'tornado') {
+      ctx.fillStyle = 'rgba(120,110,100,0.35)';
+      ctx.beginPath(); ctx.arc(e.x, e.y, 0.55, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = 'rgba(180,180,200,0.75)'; ctx.lineWidth = 0.18;
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const a = i / 8 * 6.28, rr = (0.35 + i * 0.09) * (1 + Math.sin(i * 2 + performance.now() * 0.02) * 0.3);
+        const px = e.x + Math.cos(a) * rr, py = e.y + i * 0.22;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      continue;
+    }
+    if (e.type === 'volcano') {
+      ctx.drawImage(VOLCANO, e.x - 0.8, e.y - 0.75, 1.6, 1.5);
+      const gp = 0.5 + Math.sin(performance.now() * 0.012 + e.x * 3) * 0.35;
+      ctx.fillStyle = 'rgba(255,120,30,' + Math.max(0.15, gp).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(e.x, e.y - 0.5, 0.2, 0, 6.29); ctx.fill();
+      continue;
+    }
+    if (e.type !== 'creature') continue;
+    const R = RACES[e.race];
+    const s = e.child ? 0.62 : 1;
+    const r = (R.big ? 1.5 : R.race === 'wolf' ? 0.6 : R.race === 'sheep' || R.race === 'cow' ? 0.66 : 0.52) * s;
+    if (r * z < 0.5) continue;
+    // 脚下阴影（不随浮动动画）
+    if (r * z > 1.2) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + r * 0.6, r * 0.95, r * 0.38, 0, 0, 6.29); ctx.fill();
+    }
+    const bob = Math.sin(e.anim * 2.4) * (R.big ? 0.09 : 0.035);
+    const px = e.x, py = e.y + bob;
+    // 像素 sprite（预渲染，硬边放大；按朝向镜像）
+    const spr = SPRITES[e.race][e.sex] || SPRITES[e.race].m;
+    const ss = (R.big ? 2.4 : 1.3) * s;
+    if (Math.cos(e.dir) < 0) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(-1, 1);
+      ctx.drawImage(spr, -ss / 2, -ss / 2, ss, ss);
+      ctx.restore();
+    } else {
+      ctx.drawImage(spr, px - ss / 2, py - ss / 2, ss, ss);
+    }
+    // 村庄势力点
+    if (e.village != null) {
+      const v = S.villages.find(vv => vv.id === e.village);
+      if (v) { ctx.fillStyle = v.color; ctx.beginPath(); ctx.arc(px, py - ss * 0.72, 0.13, 0, 6.29); ctx.fill(); }
+    }
+    // 感染
+    if (e.infection > 0) {
+      ctx.strokeStyle = 'rgba(120,220,60,0.8)'; ctx.lineWidth = 0.07;
+      ctx.beginPath(); ctx.arc(px, py, ss / 2 + 0.12, 0, 6.29); ctx.stroke();
+    }
+    // 血条
+    if (e.hp < e.maxHp * 0.98 && e.type === 'creature') {
+      const w = ss * 1.6, h = 0.09;
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(px - w / 2, py - ss / 2 - 0.08, w, h);
+      ctx.fillStyle = e.hp > e.maxHp * 0.5 ? '#5bd75b' : '#e05555';
+      ctx.fillRect(px - w / 2, py - ss / 2 - 0.08, w * clamp(e.hp / e.maxHp, 0, 1), h);
+    }
+  }
+
+  // 粒子
+  for (const p of S.particles) {
+    const a = 1 - p.t / p.life;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // 甘霖雨滴
+  for (const rn of S.rains) {
+    for (let i = 0; i < 6; i++) {
+      const a = rnd(0, 6.28), rr = Math.sqrt(Math.random()) * rn.r;
+      ctx.strokeStyle = 'rgba(120,180,255,0.35)'; ctx.lineWidth = 0.05;
+      ctx.beginPath();
+      ctx.moveTo(rn.x + Math.cos(a) * rr, rn.y + Math.sin(a) * rr);
+      ctx.lineTo(rn.x + Math.cos(a) * rr, rn.y + Math.sin(a) * rr + 0.3);
+      ctx.stroke();
+    }
+  }
+  // 画笔范围预览（鼠标在画布上且非平移时显示，虚线圈/框示意笔刷）
+  if (input.mouse.in && !input.panning) {
+    const z2 = cam.zoom;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.5 / z2;
+    ctx.setLineDash([3 / z2, 2.5 / z2]);
+    if (S.brushShape === 'square') {
+      ctx.strokeRect(input.mouse.x - S.brush - 0.5, input.mouse.y - S.brush - 0.5, S.brush * 2 + 1, S.brush * 2 + 1);
+    } else {
+      ctx.beginPath(); ctx.arc(input.mouse.x, input.mouse.y, S.brush + 0.5, 0, 6.29); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  // 闪电特效（屏幕空间）
+  for (let i = S.lfx.length - 1; i >= 0; i--) {
+    const L = S.lfx[i];
+    L.t -= rdt;
+    const sx = (L.x - cam.x) * z + cw / 2, sy = (L.y - cam.y) * z + ch / 2;
+    ctx.strokeStyle = 'rgba(255,255,255,' + clamp(L.t / 0.3, 0, 1).toFixed(2) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let px = sx, py = 0;
+    ctx.moveTo(sx, 0);
+    for (let k = 1; k <= 6; k++) {
+      ctx.lineTo(sx + rnd(-14, 14), py + ch * k / 6);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(160,220,255,' + clamp(L.t / 0.3, 0, 1).toFixed(2) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    if (L.t <= 0) S.lfx.splice(i, 1);
+  }
+}

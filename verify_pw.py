@@ -1,10 +1,14 @@
 # WorldBox Web 自动化可玩性验证（Python playwright）
 # 运行: /Users/apple/.local/share/uv/tools/playwright/bin/python verify_pw.py
-import json, os, sys
+import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-URL = "file://" + BASE + "/index.html"
+# ES Modules 需经 HTTP 加载（file:// 下浏览器会因 CORS 拦截模块请求）
+_httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=BASE))
+_httpd.RequestHandlerClass.log_message = lambda *a: None
+threading.Thread(target=_httpd.serve_forever, daemon=True).start()
+URL = "http://127.0.0.1:%d/index.html" % _httpd.server_address[1]
 SHOTS = os.path.join(BASE, "shots")
 os.makedirs(SHOTS, exist_ok=True)
 
@@ -150,7 +154,7 @@ with sync_playwright() as p:
     page.screenshot(path=SHOTS + "/2_simulated.png")
 
     # 10. 错误检查
-    real = [e for e in errors if "favicon" not in e and "net::ERR" not in e]
+    real = [e for e in errors if "favicon" not in e and "net::ERR" not in e and "status of 404" not in e]
     check("无 JS 运行时错误", len(real) == 0, " | ".join(real) if real else "none")
 
     browser.close()

@@ -21,27 +21,27 @@
       <span class="stat" title="游戏时间(年)"><span class="ico">🕰️</span><b id="st-time">0年</b></span>
       <span class="stat" title="帧率"><span class="ico">⚡</span><b id="st-fps">60</b></span>
     </div>
+    <div id="worldctl">
+      <input id="seed-input" type="text" maxlength="12" placeholder="种子" title="世界种子：输入相同的种子会生成相同的地图">
+      <select id="template-select" title="地图模板">
+        <option value="classic">大陆</option>
+        <option value="archipelago">群岛</option>
+        <option value="ring">环形岛</option>
+        <option value="mountains">山地</option>
+        <option value="frozen">冰原</option>
+        <option value="scorched">熔岩带</option>
+      </select>
+      <button id="btn-seed" class="ctl" title="按种子与模板重新生成">🎲</button>
+      <button id="btn-sound" class="ctl" title="背景音乐开关">🔊</button>
+    </div>
     <div id="speedctl">
-      <button id="btn-pause" class="ctl" title="暂停/继续 (空格)">⏸️</button>
+      <button id="btn-pause" class="ctl" title="暂停/继续 (P)">⏸️</button>
       <button class="ctl spd" data-spd="1" title="1倍速 (1)">1×</button>
       <button class="ctl spd" data-spd="2" title="2倍速 (2)">2×</button>
       <button class="ctl spd" data-spd="4" title="4倍速 (3)">4×</button>
       <button class="ctl spd" data-spd="8" title="8倍速 (4)">8×</button>
     </div>
   </header>
-
-  <!-- 左工具栏 -->
-  <nav id="toolbar">
-    <div id="tool-groups"></div>
-    <div class="group">
-      <div class="gtitle">存档</div>
-      <div class="gbtns">
-        <button class="tool" data-tool="save" title="保存到浏览器">💾<span>保存</span></button>
-        <button class="tool" data-tool="load" title="读取存档">📂<span>读取</span></button>
-        <button class="tool" data-tool="new" title="重新生成世界">🗺️<span>新世界</span></button>
-      </div>
-    </div>
-  </nav>
 
   <!-- 画布 -->
   <main id="stage">
@@ -63,12 +63,25 @@
     <div id="toast" class="hidden"></div>
   </main>
 
+  <!-- 底部工具栏 -->
+  <nav id="toolbar">
+    <div id="tool-groups"></div>
+    <div class="group">
+      <div class="gtitle">存档</div>
+      <div class="gbtns">
+        <button class="tool" data-tool="save" title="保存到浏览器">💾<span>保存</span></button>
+        <button class="tool" data-tool="load" title="读取存档">📂<span>读取</span></button>
+        <button class="tool" data-tool="new" title="重新生成世界">🗺️<span>新世界</span></button>
+      </div>
+    </div>
+  </nav>
+
   <!-- 底栏 -->
   <footer id="bottombar">
     <span>🖱️ 左键拖动：使用工具 · 右键拖动：擦除 · 滚轮：画笔大小 · Shift+滚轮：缩放 · 空格+拖动：平移 · 右下角选笔刷形状</span>
     <span id="tip"></span>
   </footer>
 </div>
-<script src="game.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

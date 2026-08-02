@@ -1,9 +1,13 @@
 # 压力测试：天火 + 大量实体 + 8 倍速下帧率保持
-import json, os, sys
+import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-URL = "file://" + BASE + "/index.html"
+# ES Modules 需经 HTTP 加载（file:// 下浏览器会因 CORS 拦截模块请求）
+_httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=BASE))
+_httpd.RequestHandlerClass.log_message = lambda *a: None
+threading.Thread(target=_httpd.serve_forever, daemon=True).start()
+URL = "http://127.0.0.1:%d/index.html" % _httpd.server_address[1]
 errors = []
 
 with sync_playwright() as p:

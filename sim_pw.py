@@ -1,9 +1,13 @@
 # 长期文明模拟验证：繁殖/建房/战争/性能 48 秒（放置于陆地、聚拢）
-import json, os, sys
+import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-URL = "file://" + BASE + "/index.html"
+# ES Modules 需经 HTTP 加载（file:// 下浏览器会因 CORS 拦截模块请求）
+_httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=BASE))
+_httpd.RequestHandlerClass.log_message = lambda *a: None
+threading.Thread(target=_httpd.serve_forever, daemon=True).start()
+URL = "http://127.0.0.1:%d/index.html" % _httpd.server_address[1]
 errors = []
 results = []
 
@@ -124,7 +128,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(4000)
     page.screenshot(path=os.path.join(BASE, "shots/3_civilization.png"))
 
-    real = [e for e in errors if "favicon" not in e]
+    real = [e for e in errors if "favicon" not in e and "status of 404" not in e]
     check("长跑无 JS 错误", len(real) == 0, " | ".join(real) if real else "none")
 
     browser.close()

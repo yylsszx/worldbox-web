@@ -1,0 +1,67 @@
+import { W, H, T_LAVA } from './constants.js';
+import { S } from './state.js';
+import { ignite, tickFires } from './fires.js';
+import { tickRains } from './weather.js';
+import { tickVillages } from './villages.js';
+import { tickEntity } from './creatures.js';
+import { tickMeteor, tickTornado, tickVolcano } from './disasters.js';
+import { updateParticles } from './particles.js';
+import { render } from './render.js';
+import { buildToolbar, initBrushUI, initSeedUI, setSpeed, updateStats } from './ui.js';
+import { genWorld } from './world.js';
+import { initAudio } from './audio.js';
+import './input.js';
+
+function tick(dt) {
+  S.time += dt;
+  tickFires(dt);
+  tickRains(dt);
+  for (let i = 0; i < S.volcanoes.length; i++) tickVolcano(S.volcanoes[i], dt);
+  for (let i = S.entities.length - 1; i >= 0; i--) {
+    const e = S.entities[i];
+    if (e.dead) { S.entities.splice(i, 1); continue; }
+    if (e.type === 'meteor') tickMeteor(e, dt);
+    else if (e.type === 'tornado') tickTornado(e, dt);
+    else if (e.type === 'volcano') tickVolcano(e, dt);
+    else tickEntity(e, dt);
+    if (e.dead) S.entities.splice(i, 1);
+  }
+  tickVillages(dt);
+  // 熔岩偶尔点燃附近
+  if (Math.random() < 0.02) {
+    const i = (Math.random() * W * H) | 0;
+    if (S.tiles[i] === T_LAVA) {
+      const x = i % W, y = (i / W) | 0;
+      ignite(x + (Math.random() * 3 - 1.5) | 0, y + (Math.random() * 3 - 1.5) | 0);
+    }
+  }
+}
+
+let last = performance.now(), fpsAcc = 0, fpsN = 0, acc = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  const rdt = Math.min(0.05, (ts - last) / 1000); last = ts;
+  fpsAcc += rdt; fpsN++;
+  if (fpsAcc >= 0.5) { S.fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  // 时间累加器：1× 速度 = 每秒 1 个逻辑 tick，8× = 每秒 8 个
+  if (!S.paused) {
+    acc += rdt * S.speed;
+    let g = 0;
+    while (acc >= 1 && g < 12) { tick(1); acc -= 1; g++; }
+    if (g >= 12) acc = 0; // 防螺旋
+  }
+  updateParticles(rdt);
+  render(rdt);
+}
+
+/* ---------------- 启动 ---------------- */
+buildToolbar();
+initBrushUI();
+initSeedUI();
+genWorld();
+setSpeed(1);
+initAudio();
+requestAnimationFrame(loop);
+setInterval(updateStats, 300);
+// 调试/自动化验证钩子
+window.__S = S;

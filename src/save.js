@@ -1,0 +1,71 @@
+import { W, H, SAVE_KEY } from './constants.js';
+import { S } from './state.js';
+import { buildTileData } from './tiles.js';
+import { toast } from './notify.js';
+
+export function saveGame() {
+  try {
+    const data = {
+      v: 1, seed: S.seed, time: S.time,
+      nextId: S.nextId, nextVillage: S.nextVillage,
+      tiles: Array.from(S.tiles),
+      entities: S.entities.map(e => ({
+        id: e.id, type: e.type, race: e.race, x: e.x, y: e.y, dir: e.dir,
+        hp: e.hp, maxHp: e.maxHp, hunger: e.hunger, age: e.age, ageMax: e.ageMax,
+        mature: e.mature, sex: e.sex, pregnant: e.pregnant, pregT: e.pregT,
+        mateCd: e.mateCd, thinkCd: e.thinkCd, state: e.state,
+        tx: e.tx, ty: e.ty, targetId: e.target ? e.target.id : null,
+        village: e.village, infection: e.infection, child: e.child,
+        food: e.food, decay: e.decay, eatT: e.eatT || 0,
+      })),
+      buildings: S.buildings,
+      villages: S.villages,
+      fires: Array.from(S.fires.values()),
+      volcanoes: S.volcanoes,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    toast('✅ 世界已保存到浏览器');
+  } catch (err) {
+    toast('⚠️ 保存失败: ' + err.message);
+  }
+}
+export function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) { toast('⚠️ 没有找到存档'); return; }
+    const d = JSON.parse(raw);
+    if (!d.tiles || d.tiles.length !== W * H) { toast('⚠️ 存档数据损坏'); return; }
+    S.tiles = Uint8Array.from(d.tiles);
+    S.seed = d.seed; S.time = d.time;
+    S.nextId = d.nextId; S.nextVillage = d.nextVillage;
+    S.entities = []; S.buildings = []; S.villages = [];
+    S.fires = new Map(); S.volcanoes = []; S.rains = [];
+    S.particles = []; S.lfx = [];
+    const byId = {};
+    for (const o of d.entities) {
+      const e = {
+        id: o.id, type: o.type, race: o.race, x: o.x, y: o.y, dir: o.dir || 0,
+        hp: o.hp, maxHp: o.maxHp, hunger: o.hunger, age: o.age, ageMax: o.ageMax,
+        mature: o.mature, sex: o.sex, pregnant: o.pregnant, pregT: o.pregT,
+        mateCd: o.mateCd, thinkCd: o.thinkCd, state: o.state || 'wander',
+        tx: o.tx || 0, ty: o.ty || 0, target: null,
+        village: o.village, infection: o.infection || 0, child: o.child,
+        food: o.food, decay: o.decay, eatT: o.eatT || 0, anim: Math.random() * 6.28, dead: false,
+      };
+      S.entities.push(e); byId[e.id] = e;
+    }
+    for (const o of d.entities) if (o.targetId != null && byId[o.targetId]) byId[o.id].target = byId[o.targetId];
+    S.buildings = d.buildings || [];
+    S.villages = d.villages || [];
+    // JSON 反序列化后村庄与建筑的引用断裂，重建关联
+    for (const v of S.villages) {
+      v.buildings = S.buildings.filter(b => b.race === v.race && Math.abs(b.x - v.x) <= 7 && Math.abs(b.y - v.y) <= 7);
+    }
+    for (const f of (d.fires || [])) S.fires.set(f.x + ',' + f.y, f);
+    S.volcanoes = d.volcanoes || [];
+    buildTileData();
+    toast('✅ 存档已读取');
+  } catch (err) {
+    toast('⚠️ 读取失败: ' + err.message);
+  }
+}
