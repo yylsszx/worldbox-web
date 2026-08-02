@@ -34,6 +34,7 @@
         <option value="scorched">熔岩带</option>
       </select>
       <button id="btn-seed" class="ctl" title="按种子与模板重新生成">🎲</button>
+      <button id="btn-pedia" class="ctl" title="图鉴">📖</button>
       <button id="btn-sound" class="ctl" title="背景音乐开关">🔊</button>
     </div>
     <div id="speedctl">
@@ -66,6 +67,15 @@
     <div id="info-panel" class="hidden"></div>
     <div id="pause-tag" class="hidden">⏸ 已暂停</div>
     <div id="event-log"><div class="el-title">📜 大事记</div><div id="el-list"></div></div>
+    <div id="pedia-panel" class="hidden">
+      <div class="pp-head"><span>📖 图鉴</span><button id="pp-close" class="ctl" title="关闭">✕</button></div>
+      <div class="pp-tabs">
+        <button class="pp-tab active" data-tab="creature">生物</button>
+        <button class="pp-tab" data-tab="disaster">灾害</button>
+        <button class="pp-tab" data-tab="terrain">地形</button>
+      </div>
+      <div id="pp-body"></div>
+    </div>
   </main>
 
   <!-- 底部工具栏 -->

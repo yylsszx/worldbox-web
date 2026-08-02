@@ -99,6 +99,40 @@ export function initTopBarUI() {
   document.getElementById('btn-pause').addEventListener('click', togglePause);
   document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
+function renderPedia(tab) {
+  const body = document.getElementById('pp-body');
+  let html = '<div class="pp-grid">';
+  for (const g of GROUPS) {
+    const match = (tab === 'terrain' && g.title === '地形')
+      || (tab === 'disaster' && g.title === '灾害')
+      || (tab === 'creature' && g.title === '生物');
+    if (!match) continue;
+    for (const t of g.tools) {
+      html += '<div class="pp-card"><div class="pp-ico">' + t.ico + '</div><div class="pp-name">' + t.name + '</div><div class="pp-desc">' + t.desc + '</div>';
+      if (tab === 'creature' && RACES[t.id]) {
+        const R = RACES[t.id];
+        const diet = R.diet === 'carn' ? '肉食' : R.diet === 'herb' ? '草食' : '杂食';
+        html += '<div class="pp-stat">生命 ' + R.maxHp + ' · 攻击 ' + R.atk + ' · 速度 ' + R.speed + '</div>';
+        html += '<div class="pp-stat">寿命 ' + R.lifespan + ' 岁 · 食性 ' + diet + '</div>';
+      }
+      html += '</div>';
+    }
+  }
+  html += '</div>';
+  body.innerHTML = html;
+}
+export function initPediaUI() {
+  const panel = document.getElementById('pedia-panel');
+  document.getElementById('btn-pedia').addEventListener('click', () => {
+    panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) renderPedia('creature');
+  });
+  document.getElementById('pp-close').addEventListener('click', () => panel.classList.add('hidden'));
+  document.querySelectorAll('.pp-tab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.pp-tab').forEach(x => x.classList.toggle('active', x === b));
+    renderPedia(b.dataset.tab);
+  }));
+}
 export function setBrushShape(sh) {
   S.brushShape = sh;
   document.getElementById('shape-square').classList.toggle('active', sh === 'square');
