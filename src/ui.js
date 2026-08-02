@@ -101,6 +101,7 @@ export function initTopBarUI() {
 }
 function renderPedia(tab) {
   const body = document.getElementById('pp-body');
+  if (tab === 'civil') { renderCivil(body); return; }
   let html = '<div class="pp-grid">';
   for (const g of GROUPS) {
     const match = (tab === 'terrain' && g.title === '地形')
@@ -120,6 +121,44 @@ function renderPedia(tab) {
   }
   html += '</div>';
   body.innerHTML = html;
+}
+// 各族人口历史采样 + 趋势折线图
+const HISTORY = [];
+const RACE_SERIES = [['human', '#5b8def'], ['elf', '#3fbf7f'], ['dwarf', '#e0a34e'], ['orc', '#8fc74f']];
+function sampleHistory(c) {
+  HISTORY.push({ t: Math.round(S.time / 60), human: c.human, elf: c.elf, dwarf: c.dwarf, orc: c.orc });
+  if (HISTORY.length > 150) HISTORY.shift();
+}
+function renderCivil(body) {
+  if (HISTORY.length < 2) {
+    body.innerHTML = '<div class="pp-desc">运行一段时间后，这里会显示各族人口趋势曲线，观察文明兴衰…</div>';
+    return;
+  }
+  body.innerHTML = '<div class="pp-desc" style="margin-bottom:6px">各族人口趋势（横轴为年份，当前样本 ' + HISTORY.length + '）</div>';
+  const cv = document.createElement('canvas');
+  cv.width = 560; cv.height = 170;
+  body.appendChild(cv);
+  const g = cv.getContext('2d');
+  g.fillStyle = '#0e1520'; g.fillRect(0, 0, cv.width, cv.height);
+  const W = cv.width, H = cv.height, pad = 10;
+  g.strokeStyle = '#223146'; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const y = pad + k / 4 * (H - pad * 2);
+    g.beginPath(); g.moveTo(pad, y); g.lineTo(W - pad, y); g.stroke();
+  }
+  const max = Math.max(20, ...HISTORY.map(h => Math.max(h.human, h.elf, h.dwarf, h.orc)));
+  for (const [race, col] of RACE_SERIES) {
+    g.strokeStyle = col; g.lineWidth = 2;
+    g.beginPath();
+    HISTORY.forEach((h, i) => {
+      const x = pad + i / (HISTORY.length - 1) * (W - pad * 2);
+      const y = H - pad - (h[race] / max) * (H - pad * 2);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    });
+    g.stroke();
+  }
+  g.fillStyle = '#7f93ab'; g.font = '11px sans-serif';
+  g.fillText('人类', 10, H - 2); g.fillText('精灵', 90, H - 2); g.fillText('矮人', 170, H - 2); g.fillText('兽人', 250, H - 2);
 }
 export function initPediaUI() {
   const panel = document.getElementById('pedia-panel');
@@ -209,6 +248,7 @@ export function updateStats() {
   document.getElementById('st-fps').textContent = S.fps;
   document.getElementById('st-corpse').textContent = S.entities.filter(e => e.type === 'corpse').length;
   document.getElementById('st-build').textContent = S.buildings.length;
+  sampleHistory(c);
   // 文明兴衰记录
   for (const r of ['human', 'elf', 'dwarf', 'orc']) {
     const now = c[r] > 0;
