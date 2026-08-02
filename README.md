@@ -46,6 +46,8 @@ python3 -m http.server 8000    # 然后访问 http://localhost:8000
 - 240×240 瓦片世界，ImageData 离屏预渲染 + 局部重绘
 - 像素风生物 sprite：8 种生物 8×8 / 龙 12×11 像素图预渲染，硬边缩放（`imageSmoothingEnabled=false`）
 - 背景音乐 `assets/audio/bgm.mp3` 无缝循环，首次交互后自动播放
+- 程序化音效：Web Audio 合成（陨石/闪电/地震/火山/死亡/UI 点击），无需外部文件
+- 低 zoom 自动分级简化渲染（火焰光晕/熔岩脉动/粒子/雨滴），俯瞰全图流畅
 - 时间累加器驱动模拟（1× = 每秒 1 逻辑 tick），粒子/震屏/闪电特效独立于逻辑帧
 
 ## 自动化验证
