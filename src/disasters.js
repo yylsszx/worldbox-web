@@ -9,6 +9,7 @@ import { burst, smoke, spark } from './particles.js';
 import { ignite } from './fires.js';
 import { killEntity, entitiesNear } from './creatures.js';
 import { sfx } from './audio.js';
+import { logEvent } from './log.js';
 
 export function spawnMeteor(x, y) {
   S.entities.push({ id: S.nextId++, type: 'meteor', x, y: -6, targetY: y, vy: 0, dead: false });
@@ -51,9 +52,11 @@ function explode(x, y, r, dmg) {
     ignite(fx, fy);
   }
   sfx('explode');
+  logEvent('☄️ 陨石坠落在 ' + Math.round(x) + ',' + Math.round(y) + ' 附近');
 }
 export function lightning(x, y) {
   sfx('crack');
+  logEvent('⚡ 闪电轰击');
   S.lfx.push({ x, y, t: 0.3 });
   S.cam.shake = Math.min(2, S.cam.shake + 0.4);
   for (const e of entitiesNear(x, y, 2.2)) {
@@ -93,6 +96,7 @@ export function tickTornado(e, dt) {
 }
 export function spawnVolcano(x, y) {
   sfx('erupt');
+  logEvent('🌋 火山在 ' + Math.round(x) + ',' + Math.round(y) + ' 喷发');
   const r = 3;
   const x0 = clamp(Math.round(x - r), 0, W - 1), x1 = clamp(Math.round(x + r), 0, W - 1);
   const y0 = clamp(Math.round(y - r), 0, H - 1), y1 = clamp(Math.round(y + r), 0, H - 1);
@@ -124,6 +128,7 @@ export function tickVolcano(v, dt) {
 }
 export function earthquake() {
   sfx('rumble');
+  logEvent('🌍 大地震袭来');
   S.cam.shake = Math.min(2.5, S.cam.shake + 1.8);
   for (let i = 0; i < 14; i++) {
     const x = rnd(4, W - 4), y = rnd(4, H - 4), r = rnd(2, 4);

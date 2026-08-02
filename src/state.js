@@ -13,6 +13,7 @@ export const S = {
   paused: false, speed: 1, time: 0, seed: 1,
   fps: 60, nextId: 1, nextVillage: 1,
   spawnCd: {},            // 工具出生冷却
+  selected: null,         // 当前选中查看的实体/建筑
 };
 
 // 画布上下文（脚本以 module 方式 defer 加载，DOM 已就绪）

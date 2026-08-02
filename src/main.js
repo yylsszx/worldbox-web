@@ -7,9 +7,10 @@ import { tickEntity } from './creatures.js';
 import { tickMeteor, tickTornado, tickVolcano } from './disasters.js';
 import { updateParticles } from './particles.js';
 import { render } from './render.js';
-import { buildToolbar, initBrushUI, initSeedUI, setSpeed, updateStats } from './ui.js';
+import { buildToolbar, initBrushUI, initSeedUI, initTopBarUI, setSpeed, updateStats } from './ui.js';
 import { genWorld } from './world.js';
 import { initAudio } from './audio.js';
+import { initLogUI } from './log.js';
 import './input.js';
 
 function tick(dt) {
@@ -61,6 +62,8 @@ initSeedUI();
 genWorld();
 setSpeed(1);
 initAudio();
+initLogUI();
+initTopBarUI();
 requestAnimationFrame(loop);
 setInterval(updateStats, 300);
 // 调试/自动化验证钩子

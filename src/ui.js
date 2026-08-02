@@ -1,6 +1,8 @@
 import { S } from './state.js';
 import { clamp } from './utils.js';
 import { toast } from './notify.js';
+import { RACES } from './races.js';
+import { logEvent } from './log.js';
 import { saveGame, loadGame } from './save.js';
 import { genWorld } from './world.js';
 
@@ -84,12 +86,18 @@ export function setSpeed(n) {
   document.querySelectorAll('.spd').forEach(b => b.classList.toggle('active', +b.dataset.spd === n));
   document.getElementById('btn-pause').classList.remove('active');
   document.getElementById('btn-pause').textContent = '⏸️';
+  document.getElementById('pause-tag').classList.add('hidden');
 }
 export function togglePause() {
   S.paused = !S.paused;
   const b = document.getElementById('btn-pause');
   b.classList.toggle('active', S.paused);
   b.textContent = S.paused ? '▶️' : '⏸️';
+  document.getElementById('pause-tag').classList.toggle('hidden', !S.paused);
+}
+export function initTopBarUI() {
+  document.getElementById('btn-pause').addEventListener('click', togglePause);
+  document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
 export function setBrushShape(sh) {
   S.brushShape = sh;
@@ -108,6 +116,38 @@ export function initSeedUI() {
     if (e.key === 'Enter') regenerate();
   });
 }
+const STATE_NAMES = {
+  wander: '游荡', seekFood: '觅食', seekCorpse: '觅尸', eat: '进食',
+  attack: '攻击', flee: '逃跑', mate: '求偶', build: '建造',
+};
+// 选中实体/建筑 → 右侧详情面板
+export function selectEntity(sel) {
+  S.selected = sel;
+  const panel = document.getElementById('info-panel');
+  if (!sel) { panel.classList.add('hidden'); return; }
+  let html = '';
+  if (sel.type === 'creature') {
+    const R = RACES[sel.race];
+    html = '<div class="ip-name">' + R.name + (sel.sex === 'f' ? ' ♀' : ' ♂') + '</div>';
+    html += '<div class="ip-row"><span>状态</span><b>' + (STATE_NAMES[sel.state] || sel.state) + '</b></div>';
+    html += '<div class="ip-row"><span>生命</span><b>' + Math.max(0, Math.round(sel.hp)) + '/' + sel.maxHp + '</b></div>';
+    html += '<div class="ip-row"><span>饥饿</span><b>' + Math.round(sel.hunger) + '</b></div>';
+    html += '<div class="ip-row"><span>年龄</span><b>' + (sel.age < 0 ? '幼体' : Math.round(sel.age) + '岁') + '</b></div>';
+    if (sel.infection > 0) html += '<div class="ip-row"><span>瘟疫</span><b style="color:#8fe05a">已感染</b></div>';
+    if (sel.village != null) {
+      const v = S.villages.find(vv => vv.id === sel.village);
+      if (v) html += '<div class="ip-row"><span>村庄</span><b>' + RACES[v.race].name + '村</b></div>';
+    }
+  } else if (sel.hall !== undefined) {
+    const v = S.villages.find(vv => vv.buildings.includes(sel));
+    const c = RACES[sel.race] ? RACES[sel.race].color : '#aaa';
+    html = '<div class="ip-name" style="color:' + c + '">' + (sel.hall ? '🏛️ 议事厅' : '🏠 房屋') + '</div>';
+    html += '<div class="ip-row"><span>耐久</span><b>' + Math.round(sel.hp) + '</b></div>';
+    if (v) html += '<div class="ip-row"><span>村庄</span><b>' + RACES[v.race].name + '村 · ' + v.pop + '人 · ' + v.buildings.length + '屋</b></div>';
+  }
+  panel.innerHTML = html;
+  panel.classList.remove('hidden');
+}
 export function initBrushUI() {
   const range = document.getElementById('brush-range');
   range.value = S.brush;
@@ -120,6 +160,8 @@ export function initBrushUI() {
   document.getElementById('shape-square').addEventListener('click', () => setBrushShape('square'));
   document.getElementById('shape-circle').addEventListener('click', () => setBrushShape('circle'));
 }
+let raceAlive = {}; // 上次采样时的文明存活状态
+
 export function updateStats() {
   const c = { human: 0, elf: 0, dwarf: 0, orc: 0, sheep: 0, cow: 0, wolf: 0, dragon: 0 };
   for (const e of S.entities) if (e.type === 'creature' && c[e.race] !== undefined) c[e.race]++;
@@ -131,4 +173,28 @@ export function updateStats() {
   document.getElementById('st-village').textContent = S.villages.length;
   document.getElementById('st-time').textContent = (S.time / 60 | 0) + '年';
   document.getElementById('st-fps').textContent = S.fps;
+  document.getElementById('st-corpse').textContent = S.entities.filter(e => e.type === 'corpse').length;
+  document.getElementById('st-build').textContent = S.buildings.length;
+  // 文明兴衰记录
+  for (const r of ['human', 'elf', 'dwarf', 'orc']) {
+    const now = c[r] > 0;
+    if (raceAlive[r] && !now) logEvent('💀 ' + RACES[r].name + '族已经灭绝');
+    raceAlive[r] = now;
+  }
+  // 荒废村庄清理
+  for (let i = S.villages.length - 1; i >= 0; i--) {
+    const v = S.villages[i];
+    if (v.pop === 0 && v.buildings.length === 0) {
+      S.villages.splice(i, 1);
+      logEvent('🏚️ ' + RACES[v.race].name + '村已荒废');
+    }
+  }
+  // 选中对象：失效清空，生物实时刷新状态
+  if (S.selected) {
+    const alive = S.selected.type === 'creature'
+      ? S.entities.some(e => e === S.selected && !e.dead)
+      : S.buildings.some(b => b === S.selected);
+    if (!alive) selectEntity(null);
+    else if (S.selected.type === 'creature') selectEntity(S.selected);
+  }
 }

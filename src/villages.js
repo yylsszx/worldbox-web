@@ -3,6 +3,7 @@ import { S } from './state.js';
 import { clamp, rnd, dist2 } from './utils.js';
 import { RACES, SMART } from './races.js';
 import { burst } from './particles.js';
+import { logEvent } from './log.js';
 
 export function joinVillage(e) {
   if (e.type !== 'creature' || !RACES[e.race] || RACES[e.race].diet === 'carn') return;
@@ -21,6 +22,7 @@ export function joinVillage(e) {
   const hall = { x: Math.round(e.x), y: Math.round(e.y), race: e.race, hall: true, hp: 50 };
   S.buildings.push(hall); v.buildings.push(hall);
   S.villages.push(v);
+  logEvent('🏘️ ' + RACES[e.race].name + '族建立了新村庄');
   e.village = v.id;
 }
 export function tickVillages(dt) {

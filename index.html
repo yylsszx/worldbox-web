@@ -20,6 +20,8 @@
       <span class="stat" title="村庄"><span class="ico">🏘️</span><b id="st-village">0</b></span>
       <span class="stat" title="游戏时间(年)"><span class="ico">🕰️</span><b id="st-time">0年</b></span>
       <span class="stat" title="帧率"><span class="ico">⚡</span><b id="st-fps">60</b></span>
+      <span class="stat" title="尸体"><span class="ico">💀</span><b id="st-corpse">0</b></span>
+      <span class="stat" title="建筑"><span class="ico">🏠</span><b id="st-build">0</b></span>
     </div>
     <div id="worldctl">
       <input id="seed-input" type="text" maxlength="12" placeholder="种子" title="世界种子：输入相同的种子会生成相同的地图">
@@ -61,6 +63,9 @@
       </div>
     </div>
     <div id="toast" class="hidden"></div>
+    <div id="info-panel" class="hidden"></div>
+    <div id="pause-tag" class="hidden">⏸ 已暂停</div>
+    <div id="event-log"><div class="el-title">📜 大事记</div><div id="el-list"></div></div>
   </main>
 
   <!-- 底部工具栏 -->

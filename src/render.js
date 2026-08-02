@@ -142,6 +142,17 @@ export function render(rdt) {
     }
   }
 
+  // 选中高亮
+  if (S.selected) {
+    const s = S.selected;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.08;
+    if (s.type === 'creature') {
+      ctx.beginPath(); ctx.arc(s.x, s.y, 0.62, 0, 6.29); ctx.stroke();
+    } else if (s.hall !== undefined) {
+      ctx.strokeRect(s.x + 0.5 - 0.5, s.y + 0.62 - 0.7, 1.0, 0.8);
+    }
+  }
+
   // 粒子
   for (const p of S.particles) {
     if (!fine && p.size * z < 0.5) continue;

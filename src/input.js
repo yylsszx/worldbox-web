@@ -1,7 +1,7 @@
 import { S, cv, input } from './state.js';
-import { clamp } from './utils.js';
+import { clamp, dist2 } from './utils.js';
 import { brushAt } from './tools.js';
-import { togglePause, setSpeed } from './ui.js';
+import { togglePause, setSpeed, selectEntity } from './ui.js';
 
 function screenToWorld(sx, sy) {
   // sx/sy 为 CSS 像素，先转为物理像素再换算
@@ -21,9 +21,27 @@ function onDown(e) {
   }
   void w;
   if (e.button === 2) { input.erasing = true; S.tip = ''; brushAt(w.x, w.y, 'erase'); return; }
+  // 左键：点击命中实体/建筑则选中查看，否则清除选中并正常使用工具
+  const hit = pickEntity(w.x, w.y);
+  if (hit) { selectEntity(hit); return; }
+  selectEntity(null);
   input.drawing = true;
   brushAt(w.x, w.y, S.tool);
   input.lastBrush = performance.now();
+}
+// 点击拾取：优先最近的生物，其次建筑
+function pickEntity(wx, wy) {
+  let best = null, bd = 0.75 * 0.75;
+  for (const e of S.entities) {
+    if (e.type !== 'creature') continue;
+    const d = dist2(e.x, e.y, wx, wy);
+    if (d < bd) { bd = d; best = e; }
+  }
+  if (best) return best;
+  for (const b of S.buildings) {
+    if (Math.abs(b.x + 0.5 - wx) < 0.6 && Math.abs(b.y + 0.62 - wy) < 0.6) return b;
+  }
+  return null;
 }
 function onMove(e) {
   const sx = e.clientX - cv.getBoundingClientRect().left, sy = e.clientY - cv.getBoundingClientRect().top;
