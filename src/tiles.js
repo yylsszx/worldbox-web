@@ -1,6 +1,6 @@
 import {
   W, H, TILE_COLORS, TILE_SHADE,
-  T_FOREST, T_STONE, T_LAVA, T_SNOW, T_WATER, T_DEEP,
+  T_FOREST, T_STONE, T_LAVA, T_SNOW, T_WATER, T_DEEP, T_GRASS, T_SAND,
 } from './constants.js';
 import { S, off, octx } from './state.js';
 import { clamp, rnd2 } from './utils.js';
@@ -9,71 +9,62 @@ function putPx(d, wpx, x, y, c) {
   const o = (y * wpx + x) * 4;
   d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
 }
+// 单个瓦片的像素内容（ImageData 写入；ox/oy 为瓦片左上角像素坐标）。
+// 全图生成与单瓦片重绘共用此逻辑，保证编辑后与周边一致。
+function drawTile(d, wpx, ox, oy, x, y) {
+  const tt = S.tiles[y * W + x];
+  const base = TILE_COLORS[tt], sh = TILE_SHADE[tt];
+  // 底色
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) putPx(d, wpx, ox + i, oy + j, base);
+  // 噪点
+  const n = 4 + (rnd2(x, y, 7) * 3 | 0);
+  for (let k = 0; k < n; k++) {
+    const c = sh[(rnd2(x, y, k) * 3) | 0];
+    putPx(d, wpx, ox + (rnd2(x, y, k + 50) * 6 | 0), oy + (rnd2(x, y, k + 90) * 6 | 0), c);
+  }
+  // 地形装饰
+  if (tt === T_FOREST) {
+    for (let k = 0; k < 4; k++) { // 2 大 2 小树，树冠叠层 + 阴影
+      const tx = ox + 1 + (rnd2(x, y, k + 10) * 4 | 0), ty = oy + 1 + (rnd2(x, y, k + 30) * 3 | 0);
+      const big = k < 2;
+      putPx(d, wpx, tx + 1, ty + 3, [66, 48, 28]); if (big) putPx(d, wpx, tx, ty + 3, [66, 48, 28]);
+      putPx(d, wpx, tx, ty, [36, 92, 40]); putPx(d, wpx, tx + 1, ty, [44, 104, 44]);
+      putPx(d, wpx, tx, ty + 1, [44, 104, 44]); putPx(d, wpx, tx + 1, ty + 1, [30, 82, 34]);
+      if (big) { putPx(d, wpx, tx - 1, ty + 1, [50, 110, 50]); putPx(d, wpx, tx + 2, ty + 1, [40, 96, 42]); }
+    }
+  } else if (tt === T_STONE) {
+    putPx(d, wpx, ox + 3, oy + 1, [190, 190, 198]); putPx(d, wpx, ox + 4, oy + 1, [190, 190, 198]);
+    putPx(d, wpx, ox + 3, oy + 2, [172, 172, 180]); putPx(d, wpx, ox + 4, oy + 2, [172, 172, 180]);
+    putPx(d, wpx, ox + 3, oy + 3, [150, 150, 158]); putPx(d, wpx, ox + 5, oy + 3, [150, 150, 158]);
+    putPx(d, wpx, ox + 2, oy + 4, [110, 110, 118]); putPx(d, wpx, ox + 5, oy + 4, [110, 110, 118]);
+    putPx(d, wpx, ox + 1, oy + 5, [96, 96, 104]); putPx(d, wpx, ox + 6, oy + 5, [96, 96, 104]);
+  } else if (tt === T_GRASS) {
+    if (rnd2(x, y, 3) < 0.6) putPx(d, wpx, ox + (rnd2(x, y, 5) * 6 | 0), oy + (rnd2(x, y, 6) * 6 | 0), [240, 200, 90]);
+    if (rnd2(x, y, 8) < 0.5) putPx(d, wpx, ox + (rnd2(x, y, 9) * 6 | 0), oy + (rnd2(x, y, 11) * 6 | 0), [150, 190, 90]);
+  } else if (tt === T_LAVA) {
+    putPx(d, wpx, ox + 3, oy + 4, [255, 200, 60]); putPx(d, wpx, ox + 5, oy + 5, [255, 180, 40]);
+    putPx(d, wpx, ox + 1, oy + 2, [255, 160, 30]); putPx(d, wpx, ox + 6, oy + 1, [255, 160, 30]);
+  } else if (tt === T_SNOW) {
+    putPx(d, wpx, ox + 5, oy + 2, [255, 255, 255]); putPx(d, wpx, ox + 2, oy + 5, [240, 248, 255]);
+    if (rnd2(x, y, 4) < 0.6) putPx(d, wpx, ox + 6, oy + 6, [230, 240, 252]);
+  } else if (tt === T_WATER || tt === T_DEEP) {
+    if (rnd2(x, y, 7) < 0.35) putPx(d, wpx, ox + (rnd2(x, y, 12) * 6 | 0), oy + (rnd2(x, y, 13) * 6 | 0), [150, 190, 235]);
+  } else if (tt === T_SAND) {
+    for (let k = 0; k < 2; k++) putPx(d, wpx, ox + (rnd2(x, y, k + 20) * 6 | 0), oy + (rnd2(x, y, k + 40) * 6 | 0), [240, 226, 160]);
+  }
+}
 // 全图生成（ImageData 一次写入）
 export function buildTileData() {
   const img = octx.createImageData(off.width, off.height);
-  const d = img.data, t = S.tiles;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const ti = y * W + x, tt = t[ti];
-    const base = TILE_COLORS[tt], sh = TILE_SHADE[tt];
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
-      const o = ((y * 8 + j) * off.width + x * 8 + i) * 4;
-      d[o] = base[0]; d[o + 1] = base[1]; d[o + 2] = base[2]; d[o + 3] = 255;
-    }
-    const px = x * 8, py = y * 8;
-    const n = 4 + (rnd2(x, y, 7) * 3 | 0);
-    for (let k = 0; k < n; k++) {
-      const c = sh[(rnd2(x, y, k) * 3) | 0];
-      putPx(d, off.width, px + (rnd2(x, y, k + 50) * 6 | 0), py + (rnd2(x, y, k + 90) * 6 | 0), c);
-    }
-    if (tt === T_FOREST) { // 三棵小树
-      for (let k = 0; k < 3; k++) {
-        const tx = px + 1 + (rnd2(x, y, k + 10) * 4 | 0), ty = py + 1 + (rnd2(x, y, k + 30) * 3 | 0);
-        putPx(d, off.width, tx + 1, ty + 2, [70, 50, 30]); putPx(d, off.width, tx, ty + 2, [70, 50, 30]);
-        putPx(d, off.width, tx, ty, [36, 92, 40]); putPx(d, off.width, tx + 1, ty, [36, 92, 40]);
-        putPx(d, off.width, tx, ty + 1, [36, 92, 40]); putPx(d, off.width, tx + 1, ty + 1, [36, 92, 40]);
-        putPx(d, off.width, tx - 1, ty + 1, [44, 104, 44]); putPx(d, off.width, tx + 2, ty + 1, [44, 104, 44]);
-      }
-    } else if (tt === T_STONE) {
-      putPx(d, off.width, px + 3, py + 2, [176, 176, 184]); putPx(d, off.width, px + 4, py + 2, [176, 176, 184]);
-      putPx(d, off.width, px + 3, py + 3, [176, 176, 184]); putPx(d, off.width, px + 4, py + 3, [176, 176, 184]);
-      putPx(d, off.width, px + 2, py + 4, [96, 96, 104]); putPx(d, off.width, px + 5, py + 4, [96, 96, 104]);
-    } else if (tt === T_LAVA) {
-      putPx(d, off.width, px + 3, py + 4, [255, 200, 60]); putPx(d, off.width, px + 5, py + 5, [255, 180, 40]);
-    } else if (tt === T_SNOW) {
-      putPx(d, off.width, px + 5, py + 2, [255, 255, 255]); putPx(d, off.width, px + 2, py + 5, [240, 248, 255]);
-    }
-  }
+  const d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(d, off.width, x * 8, y * 8, x, y);
   octx.putImageData(img, 0, 0);
 }
-// 单瓦片重绘（2d 方式，用于画笔编辑后）
+// 单瓦片重绘（复用 drawTile，与全图生成完全一致）
 export function repaintTile(x, y) {
-  const tt = S.tiles[y * W + x];
-  const base = TILE_COLORS[tt], sh = TILE_SHADE[tt];
-  const px = x * 8, py = y * 8;
-  octx.fillStyle = 'rgb(' + base.join(',') + ')';
-  octx.fillRect(px, py, 8, 8);
-  const n = 4 + (rnd2(x, y, 7) * 3 | 0);
-  for (let k = 0; k < n; k++) {
-    octx.fillStyle = 'rgb(' + sh[(rnd2(x, y, k) * 3) | 0].join(',') + ')';
-    octx.fillRect(px + (rnd2(x, y, k + 50) * 6 | 0), py + (rnd2(x, y, k + 90) * 6 | 0), 2, 2);
-  }
-  if (tt === T_FOREST) {
-    for (let k = 0; k < 3; k++) {
-      const tx = px + 1 + (rnd2(x, y, k + 10) * 4 | 0), ty = py + 1 + (rnd2(x, y, k + 30) * 3 | 0);
-      octx.fillStyle = 'rgb(70,50,30)'; octx.fillRect(tx, ty + 2, 2, 1);
-      octx.fillStyle = 'rgb(36,92,40)'; octx.fillRect(tx - 1, ty, 4, 2);
-      octx.fillStyle = 'rgb(44,104,44)'; octx.fillRect(tx, ty - 1, 2, 1);
-    }
-  } else if (tt === T_STONE) {
-    octx.fillStyle = 'rgb(176,176,184)'; octx.fillRect(px + 3, py + 2, 2, 2);
-    octx.fillStyle = 'rgb(96,96,104)'; octx.fillRect(px + 2, py + 4, 4, 1);
-  } else if (tt === T_LAVA) {
-    octx.fillStyle = 'rgb(255,200,60)'; octx.fillRect(px + 3, py + 4, 1, 1);
-    octx.fillStyle = 'rgb(255,180,40)'; octx.fillRect(px + 5, py + 5, 1, 1);
-  } else if (tt === T_SNOW) {
-    octx.fillStyle = '#fff'; octx.fillRect(px + 5, py + 2, 1, 1);
-  }
+  const img = octx.createImageData(8, 8);
+  drawTile(img.data, 8, 0, 0, x, y);
+  octx.putImageData(img, x * 8, y * 8);
 }
 export function repaintRect(x0, y0, x1, y1) {
   x0 = clamp(x0 | 0, 0, W - 1); y0 = clamp(y0 | 0, 0, H - 1);

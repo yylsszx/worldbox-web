@@ -54,9 +54,12 @@ export function render(rdt) {
 
   // 实体
   for (const e of S.entities) {
-    if (e.type === 'corpse') {
-      ctx.strokeStyle = 'rgba(90,60,40,0.9)'; ctx.lineWidth = 0.08;
-      ctx.beginPath(); ctx.moveTo(e.x - 0.25, e.y); ctx.lineTo(e.x + 0.25, e.y); ctx.stroke();
+    if (e.type === 'corpse') { // 像素骨架横躺
+      ctx.fillStyle = '#6b4a35';
+      ctx.fillRect(e.x - 0.2, e.y - 0.06, 0.12, 0.12);
+      ctx.fillRect(e.x - 0.05, e.y - 0.06, 0.3, 0.12);
+      ctx.fillRect(e.x - 0.05, e.y + 0.08, 0.1, 0.1);
+      ctx.fillRect(e.x + 0.1, e.y + 0.08, 0.1, 0.1);
       continue;
     }
     if (e.type === 'meteor') {
