@@ -1,4 +1,5 @@
 import { S } from './state.js';
+import { PER_HOUSE, STAGES } from './constants.js';
 import { clamp } from './utils.js';
 import { toast } from './notify.js';
 import { RACES } from './races.js';
@@ -316,14 +317,20 @@ export function selectEntity(sel) {
     if (sel.infection > 0) html += '<div class="ip-row"><span>瘟疫</span><b style="color:#8fe05a">已感染</b></div>';
     if (sel.village != null) {
       const v = S.villages.find(vv => vv.id === sel.village);
-      if (v) html += '<div class="ip-row"><span>村庄</span><b>' + RACES[v.race].name + '村</b></div>';
+      if (v) html += '<div class="ip-row"><span>村庄</span><b>' + RACES[v.race].name + (STAGES[v.stage] || STAGES[0]).name + '</b></div>';
     }
   } else if (sel.hall !== undefined) {
     const v = S.villages.find(vv => vv.buildings.includes(sel));
     const c = RACES[sel.race] ? RACES[sel.race].color : '#aaa';
     html = '<div class="ip-name" style="color:' + c + '">' + (sel.hall ? '🏛️ 议事厅' : '🏠 房屋') + '</div>';
     html += '<div class="ip-row"><span>耐久</span><b>' + Math.round(sel.hp) + '</b></div>';
-    if (v) html += '<div class="ip-row"><span>村庄</span><b>' + RACES[v.race].name + '村 · ' + v.pop + '人 · ' + v.buildings.length + '屋</b></div>';
+    if (v) {
+      const st = STAGES[v.stage] || STAGES[0];
+      const cap = v.buildings.length * PER_HOUSE;
+      const crowd = v.pop >= cap ? ' ⚠拥挤' : '';
+      html += '<div class="ip-row"><span>文明</span><b>' + RACES[v.race].name + st.name + ' · ' + v.pop + '人</b></div>';
+      html += '<div class="ip-row"><span>规模</span><b>' + v.buildings.length + '屋 · 承载' + cap + crowd + '</b></div>';
+    }
   }
   panel.innerHTML = html;
   panel.classList.remove('hidden');

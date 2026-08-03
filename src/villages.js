@@ -1,9 +1,16 @@
-import { W, H, MAX_VILLAGE, T_WATER, T_DEEP, T_LAVA, T_STONE, T_SNOW } from './constants.js';
+import { W, H, MAX_VILLAGE, PER_HOUSE, STAGES, T_WATER, T_DEEP, T_LAVA, T_STONE, T_SNOW } from './constants.js';
 import { S } from './state.js';
 import { clamp, rnd, dist2 } from './utils.js';
 import { RACES, SMART } from './races.js';
 import { burst } from './particles.js';
 import { logEvent } from './log.js';
+
+const MAX_HOUSES = [6, 10, 15, 22]; // 各文明阶段房屋上限
+function stageOf(pop) {
+  let s = 0;
+  for (let i = STAGES.length - 1; i > 0; i--) if (pop >= STAGES[i].min) { s = i; break; }
+  return s;
+}
 
 export function joinVillage(e) {
   if (e.type !== 'creature' || !RACES[e.race] || RACES[e.race].diet === 'carn') return;
@@ -17,7 +24,7 @@ export function joinVillage(e) {
   if (S.villages.length >= MAX_VILLAGE) return;
   const v = {
     id: S.nextVillage++, race: e.race, color: RACES[e.race].color,
-    x: e.x, y: e.y, pop: 1, buildings: [], buildCd: 3,
+    x: e.x, y: e.y, pop: 1, buildings: [], buildCd: 3, stage: 0,
   };
   const hall = { x: Math.round(e.x), y: Math.round(e.y), race: e.race, hall: true, hp: 50 };
   S.buildings.push(hall); v.buildings.push(hall);
@@ -30,30 +37,49 @@ export function tickVillages(dt) {
   for (const e of S.entities) if (e.type === 'creature' && e.village != null) counts[e.village] = (counts[e.village] || 0) + 1;
   for (const v of S.villages) {
     v.pop = counts[v.id] || 0;
+    // 文明阶段推进/回落
+    const ns = stageOf(v.pop);
+    if (ns !== (v.stage || 0)) {
+      if (ns > (v.stage || 0)) logEvent('🏰 ' + RACES[v.race].name + '族建立了' + STAGES[ns].name);
+      else logEvent('💀 ' + RACES[v.race].name + '族的' + STAGES[(v.stage || 0)].name + '衰落为' + STAGES[ns].name);
+      v.stage = ns;
+    }
     v.buildCd -= dt;
-    if (v.pop >= 3 && v.buildings.length < 6 && v.buildCd <= 0 && SMART.includes(v.race)) {
-      v.buildCd = 8 + Math.random() * 6;
+    // 拥挤驱动建房：人口达到房屋承载即扩建（与繁殖抑制同阈值，避免卡死）
+    if (v.pop >= v.buildings.length * PER_HOUSE && v.buildings.length < MAX_HOUSES[v.stage] && v.buildCd <= 0 && SMART.includes(v.race)) {
+      v.buildCd = 5 + Math.random() * 6;
       // 找一个成年闲逛村民当建造者
       let builder = null;
       for (const e of S.entities) {
         if (e.type === 'creature' && e.race === v.race && e.village === v.id &&
             e.age >= e.mature && e.state === 'wander') { builder = e; break; }
       }
-      let bx = 0, by = 0, found = false;
-      for (let i = 0; i < 24 && !found; i++) {
-        bx = clamp(Math.round(v.x + rnd(-5, 5)), 1, W - 2);
-        by = clamp(Math.round(v.y + rnd(-5, 5)), 1, H - 2);
-        const tt = S.tiles[by * W + bx];
-        if (tt === T_WATER || tt === T_DEEP || tt === T_LAVA || tt === T_STONE || tt === T_SNOW) continue;
-        if (S.buildings.some(b => b.x === bx && b.y === by)) continue;
-        found = true;
-      }
-      if (!found) continue;
-      const goal = { x: bx, y: by };
-      if (builder) { builder.state = 'build'; builder.tx = bx; builder.ty = by; builder.target = null; }
-      else { finishBuild(v, goal); }
+      const spot = findBuildSpot(v);
+      if (!spot) continue;
+      if (builder) { builder.state = 'build'; builder.tx = spot.x; builder.ty = spot.y; builder.target = null; }
+      else finishBuild(v, spot);
     }
   }
+}
+// 从现有建筑（优先议事厅）向外找合法空地，形成城镇蔓延；近处被地形围住时逐级扩大
+function findBuildSpot(v) {
+  const anchors = v.buildings;
+  if (!anchors.length) return null;
+  for (const radius of [4, 8, 12]) {
+    for (let i = 0; i < 30; i++) {
+      const a = anchors[(Math.random() * anchors.length) | 0];
+      const ang = Math.random() * 6.283;
+      const r = Math.random() * radius;
+      const bx = (a.x + Math.cos(ang) * r) | 0;
+      const by = (a.y + Math.sin(ang) * r) | 0;
+      if (bx < 1 || by < 1 || bx >= W - 1 || by >= H - 1) continue;
+      const tt = S.tiles[by * W + bx];
+      if (tt === T_WATER || tt === T_DEEP || tt === T_LAVA || tt === T_STONE || tt === T_SNOW) continue;
+      if (S.buildings.some(b => b.x === bx && b.y === by)) continue;
+      return { x: bx, y: by };
+    }
+  }
+  return null;
 }
 export function finishBuild(v, pos) {
   const b = { x: pos.x, y: pos.y, race: v.race, hall: false, hp: 40 };

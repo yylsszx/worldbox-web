@@ -1,4 +1,4 @@
-import { W, H, MAX_ENT, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from './constants.js';
+import { W, H, MAX_ENT, PER_HOUSE, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from './constants.js';
 import { S } from './state.js';
 import { clamp, rnd, dist2, tileAt, inBounds } from './utils.js';
 import { RACES, isEnemy } from './races.js';
@@ -7,13 +7,14 @@ import { burst, smoke } from './particles.js';
 import { ignite } from './fires.js';
 import { sfx } from './audio.js';
 
-export function spawnCreature(race, x, y) {
+export function spawnCreature(race, x, y, parentId) {
   if (S.entities.length >= MAX_ENT) return null;
   const R = RACES[race];
   const e = {
     id: S.nextId++, type: 'creature', race,
     x: clamp(x, 0.5, W - 0.5), y: clamp(y, 0.5, H - 0.5),
     px: clamp(x, 0.5, W - 0.5), py: clamp(y, 0.5, H - 0.5), // 渲染插值用上一位置
+    parentId: parentId || 0, // 血亲约束：避免近亲繁殖
     dir: Math.random() * 6.283, hp: R.maxHp, maxHp: R.maxHp,
     hunger: rnd(55, 90), age: R.mature * rnd(0.9, 1.1), ageMax: R.lifespan * rnd(0.8, 1.3),
     mature: R.mature * rnd(0.9, 1.1), sex: Math.random() < 0.5 ? 'f' : 'm',
@@ -75,6 +76,9 @@ function nearestMate(e, r) {
   for (const o of S.entities) {
     if (o.dead || o === e || o.type !== 'creature' || o.race !== e.race || o.sex === e.sex) continue;
     if (o.age < o.mature || o.pregnant || o.child) continue;
+    if (o.hp < o.maxHp * 0.3) continue; // 濒死不繁殖
+    // 血亲约束：不找父母/子女/同胞
+    if (o.parentId === e.id || e.parentId === o.id || (o.parentId && o.parentId === e.parentId)) continue;
     const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy;
     if (d < bd) { bd = d; best = o; }
   }
@@ -100,6 +104,13 @@ function nearestCorpse(e, r) {
     if (d < bd) { bd = d; best = o; }
   }
   return best;
+}
+
+// 村庄拥挤判定：人口已超过房屋承载（需建房扩容后才能继续繁殖）
+function isOvercrowded(e) {
+  if (e.village == null) return false;
+  const v = S.villages.find(vv => vv.id === e.village);
+  return v ? v.pop >= v.buildings.length * PER_HOUSE : false;
 }
 
 function decide(e) {
@@ -129,8 +140,8 @@ function decide(e) {
       if (f) { e.state = 'seekFood'; e.tx = f.x + 0.5; e.ty = f.y + 0.5; e.target = null; return; }
     }
   }
-  // 繁殖
-  if (e.age >= e.mature && e.mateCd <= 0 && !e.pregnant) {
+  // 繁殖（村庄拥挤时抑制，先扩容建房才能继续增长）
+  if (e.age >= e.mature && e.mateCd <= 0 && !e.pregnant && !isOvercrowded(e)) {
     const mate = nearestMate(e, 12);
     if (mate && S.entities.length < MAX_ENT - 4) { e.state = 'mate'; e.target = mate; return; }
   }
@@ -145,15 +156,22 @@ function moveToward(e, dx, dy, spd, dt) {
   let s = spd * dt;
   const cur = tileAt(e.x, e.y);
   const curInWater = cur === T_WATER || cur === T_DEEP;
-  // 地形对移动的影响：水中挣扎、雪地/山地/森林减速，让地形各有特色
-  if (curInWater) s *= 0.45;
+  const big = !!RACES[e.race].big;
+  // 地形对移动的影响：浅水可涉水（大幅减速）、深水挣扎、雪地/山地/森林减速
+  if (curInWater) s *= 0.3;
   else if (cur === T_SNOW) s *= 0.8;
   else if (cur === T_STONE) s *= 0.72;
   else if (cur === T_FOREST) s *= 0.92;
   const nx = e.x + (dx / d) * s, ny = e.y + (dy / d) * s;
   const nt = tileAt(nx, ny);
-  // 非龙生物不能从陆地走进水（河/湖是障碍）；已在水中则允许挣扎回岸
-  if (!RACES[e.race].big && !curInWater && (nt === T_WATER || nt === T_DEEP)) return;
+  // 深水（海/大湖）是非龙生物的硬障碍：沿岸边滑动绕过，避免被河困死
+  if (!big && !curInWater && nt === T_DEEP) {
+    const nxOnly = e.x + (dx / d) * s;
+    const nyOnly = e.y + (dy / d) * s;
+    if (tileAt(nxOnly, e.y) !== T_DEEP) { e.x = clamp(nxOnly, 0.2, W - 0.2); return; }
+    if (tileAt(e.x, nyOnly) !== T_DEEP) { e.y = clamp(nyOnly, 0.2, H - 0.2); }
+    return;
+  }
   e.x = clamp(nx, 0.2, W - 0.2); e.y = clamp(ny, 0.2, H - 0.2);
 }
 
@@ -170,7 +188,7 @@ export function tickEntity(e, dt) {
     e.pregT += dt;
     if (e.pregT >= R.preg) {
       e.pregnant = false;
-      const b = spawnCreature(e.race, e.x + rnd(-1, 1), e.y + rnd(-1, 1));
+      const b = spawnCreature(e.race, e.x + rnd(-1, 1), e.y + rnd(-1, 1), e.id);
       if (b) { b.age = -rnd(2, 5); b.child = true; b.hp = Math.max(2, R.maxHp * 0.4); }
     }
   }
@@ -199,11 +217,11 @@ export function tickEntity(e, dt) {
 
   if (e.hp <= 0) { killEntity(e); return; }
 
-  // 决策
+  // 决策（建造中的村民专心建造，不被觅食/繁殖打断）
   if (e.thinkCd <= 0) {
     e.thinkCd = rnd(1.2, 3);
-    if (!e.child) decide(e);
-    else e.state = 'wander';
+    if (!e.child && e.state !== 'build') decide(e);
+    else if (e.child) e.state = 'wander';
   }
 
   const spd = R.speed * (e.child ? 0.7 : 1);
@@ -227,8 +245,8 @@ export function tickEntity(e, dt) {
       }
       const nx = e.x + Math.cos(e.dir) * spd * dt, ny = e.y + Math.sin(e.dir) * spd * dt;
       const ttt = tileAt(nx, ny);
-      // 陆地上的非龙生物不踏入水；水中生物继续挣扎回岸不受限
-      if (!inWater && !RACES[e.race].big && (ttt === T_WATER || ttt === T_DEEP)) { e.dir += Math.PI + rnd(-0.4, 0.4); }
+      // 陆地上的非龙生物不踏入深水（海/大湖）；浅水可涉水；水中生物继续挣扎回岸不受限
+      if (!inWater && !RACES[e.race].big && ttt === T_DEEP) { e.dir += Math.PI + rnd(-0.4, 0.4); }
       else if (!inBounds(nx | 0, ny | 0)) e.dir += Math.PI;
       else if (ttt === T_STONE && Math.random() < 0.5) e.dir += rnd(-1.5, 1.5);
       e.x = clamp(e.x + Math.cos(e.dir) * spd * dt, 0.2, W - 0.2);
@@ -311,8 +329,11 @@ export function tickEntity(e, dt) {
       break;
     }
     case 'build': {
+      e.buildT = (e.buildT || 0) + dt;
+      if (e.buildT > 25) { e.buildT = 0; e.state = 'wander'; break; } // 长时间到不了则放弃，村庄重派
       const dx = e.tx - e.x, dy = e.ty - e.y;
       if (dx * dx + dy * dy < 1.2) {
+        e.buildT = 0;
         const v = S.villages.find(vv => vv.id === e.village);
         if (v) finishBuild(v, { x: e.tx | 0, y: e.ty | 0 });
         e.state = 'wander';

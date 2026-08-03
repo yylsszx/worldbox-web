@@ -50,11 +50,27 @@ export function render(rdt, alpha) {
     }
   }
 
-  // 建筑（像素小屋，屋顶按种族色）
+  // 建筑（像素小屋，屋顶按种族色；议事厅随文明阶段变大并挂旗）
   for (const b of S.buildings) {
     const spr = buildingSprite(b.race, b.hall);
-    const size = b.hall ? 1.2 : 0.9;
+    let stage = 0;
+    if (b.hall) {
+      const v = S.villages.find(vv => vv.buildings.includes(b));
+      stage = v ? (v.stage || 0) : 0;
+    }
+    const size = b.hall ? 1.2 + stage * 0.15 : 0.9;
     ctx.drawImage(spr, b.x + 0.5 - size / 2, b.y + 0.62 - size + 0.1, size, size);
+    if (b.hall && stage >= 2) { // 城镇以上：顶旗
+      const fx = b.x + 0.5, fy = b.y + 0.62 - size + 0.05;
+      ctx.fillStyle = RACES[b.race] ? RACES[b.race].color : '#fff';
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + size * 0.32, fy + size * 0.12); ctx.lineTo(fx, fy + size * 0.24); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#3a2612'; ctx.lineWidth = 0.03;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy + size * 0.24); ctx.stroke();
+    }
+    if (b.hall && stage >= 3) { // 王国：金色描边
+      ctx.strokeStyle = '#e8c15a'; ctx.lineWidth = 0.05;
+      ctx.strokeRect(b.x + 0.5 - size / 2, b.y + 0.62 - size + 0.1, size, size);
+    }
   }
 
   // 实体
