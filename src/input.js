@@ -105,4 +105,6 @@ function resize() {
   cv.width = cv.clientWidth * devicePixelRatio;
   cv.height = cv.clientHeight * devicePixelRatio;
 }
-resize();
+// 工具栏换行/面板展开会改变 stage 尺寸，需随其同步画布物理尺寸，
+// 否则 screenToWorld 的坐标映射会失真（点击/绘制打不准）
+new ResizeObserver(resize).observe(document.getElementById('stage'));
