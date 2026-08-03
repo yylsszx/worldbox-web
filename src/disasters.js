@@ -12,7 +12,7 @@ import { sfx } from './audio.js';
 import { logEvent } from './log.js';
 
 export function spawnMeteor(x, y) {
-  S.entities.push({ id: S.nextId++, type: 'meteor', x, y: -6, targetY: y, vy: 0, dead: false });
+  S.entities.push({ id: S.nextId++, type: 'meteor', x, y: -6, px: x, py: -6, targetY: y, vy: 0, dead: false });
 }
 export function tickMeteor(e, dt) {
   e.vy += 6 * dt; e.y += e.vy * dt;
@@ -68,7 +68,7 @@ export function lightning(x, y) {
   for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) ignite(xx, yy);
 }
 export function spawnTornado(x, y) {
-  S.entities.push({ id: S.nextId++, type: 'tornado', x, y, dir: Math.random() * 6.28, life: rnd(22, 38), dead: false });
+  S.entities.push({ id: S.nextId++, type: 'tornado', x, y, px: x, py: y, dir: Math.random() * 6.28, life: rnd(22, 38), dead: false });
 }
 export function tickTornado(e, dt) {
   e.life -= dt;

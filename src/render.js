@@ -4,7 +4,8 @@ import { clamp, rnd } from './utils.js';
 import { RACES } from './races.js';
 import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, DUST } from './sprites.js';
 
-export function render(rdt) {
+export function render(rdt, alpha) {
+  if (alpha === undefined) alpha = 0;
   const cw = cv.width, ch = cv.height;
   ctx.fillStyle = '#0b1119';
   ctx.fillRect(0, 0, cw, ch);
@@ -67,25 +68,27 @@ export function render(rdt) {
       continue;
     }
     if (e.type === 'meteor') {
+      const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
       ctx.fillStyle = 'rgba(255,140,40,0.55)';
-      ctx.beginPath(); ctx.arc(e.x, e.y - 0.9, 0.4, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my - 0.9, 0.4, 0, 6.29); ctx.fill();
       ctx.fillStyle = 'rgba(255,190,90,0.35)';
-      ctx.beginPath(); ctx.arc(e.x, e.y - 1.7, 0.28, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my - 1.7, 0.28, 0, 6.29); ctx.fill();
       ctx.fillStyle = '#ff8844';
-      ctx.beginPath(); ctx.arc(e.x, e.y, 0.55, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my, 0.55, 0, 6.29); ctx.fill();
       ctx.fillStyle = '#ffdd66';
-      ctx.beginPath(); ctx.arc(e.x, e.y, 0.3, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my, 0.3, 0, 6.29); ctx.fill();
       continue;
     }
     if (e.type === 'tornado') {
-      ctx.drawImage(DUST, e.x - 0.6, e.y - 0.15, 1.2, 0.6);
+      const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
+      ctx.drawImage(DUST, mx - 0.6, my - 0.15, 1.2, 0.6);
       ctx.fillStyle = 'rgba(120,110,100,0.35)';
-      ctx.beginPath(); ctx.arc(e.x, e.y, 0.55, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my, 0.55, 0, 6.29); ctx.fill();
       ctx.strokeStyle = 'rgba(180,180,200,0.75)'; ctx.lineWidth = 0.18;
       ctx.beginPath();
       for (let i = 0; i <= 8; i++) {
         const a = i / 8 * 6.28, rr = (0.35 + i * 0.09) * (1 + Math.sin(i * 2 + performance.now() * 0.02) * 0.3);
-        const px = e.x + Math.cos(a) * rr, py = e.y + i * 0.22;
+        const px = mx + Math.cos(a) * rr, py = my + i * 0.22;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
@@ -109,7 +112,7 @@ export function render(rdt) {
       ctx.beginPath(); ctx.ellipse(e.x, e.y + r * 0.6, r * 0.95, r * 0.38, 0, 0, 6.29); ctx.fill();
     }
     const bob = Math.sin(e.anim * 2.4) * (R.big ? 0.09 : 0.035);
-    const px = e.x, py = e.y + bob;
+    const px = e.px + (e.x - e.px) * alpha, py = (e.py + (e.y - e.py) * alpha) + bob;
     // 像素 sprite（预渲染，硬边放大；按朝向镜像）
     const spr = SPRITES[e.race][e.sex] || SPRITES[e.race].m;
     const ss = (R.big ? 2.4 : 1.3) * s;

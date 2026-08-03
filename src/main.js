@@ -21,6 +21,7 @@ function tick(dt) {
   for (let i = S.entities.length - 1; i >= 0; i--) {
     const e = S.entities[i];
     if (e.dead) { S.entities.splice(i, 1); continue; }
+    e.px = e.x; e.py = e.y; // 记录上一 tick 位置，渲染层据此做平滑插值（消除 1× 跳格）
     if (e.type === 'meteor') tickMeteor(e, dt);
     else if (e.type === 'tornado') tickTornado(e, dt);
     else if (e.type === 'volcano') tickVolcano(e, dt);
@@ -52,7 +53,7 @@ function loop(ts) {
     if (g >= 12) acc = 0; // 防螺旋
   }
   updateParticles(rdt);
-  render(rdt);
+  render(rdt, acc);
 }
 
 /* ---------------- 启动 ---------------- */

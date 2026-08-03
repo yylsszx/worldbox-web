@@ -13,6 +13,7 @@ export function spawnCreature(race, x, y) {
   const e = {
     id: S.nextId++, type: 'creature', race,
     x: clamp(x, 0.5, W - 0.5), y: clamp(y, 0.5, H - 0.5),
+    px: clamp(x, 0.5, W - 0.5), py: clamp(y, 0.5, H - 0.5), // 渲染插值用上一位置
     dir: Math.random() * 6.283, hp: R.maxHp, maxHp: R.maxHp,
     hunger: rnd(55, 90), age: R.mature * rnd(0.9, 1.1), ageMax: R.lifespan * rnd(0.8, 1.3),
     mature: R.mature * rnd(0.9, 1.1), sex: Math.random() < 0.5 ? 'f' : 'm',
@@ -142,12 +143,18 @@ function moveToward(e, dx, dy, spd, dt) {
   const d = Math.hypot(dx, dy);
   e.dir = Math.atan2(dy, dx);
   let s = spd * dt;
-  const t = tileAt(e.x, e.y);
-  if (t === T_WATER || t === T_DEEP) s *= 0.45;
-  else if (t === T_SNOW) s *= 0.85;
-  else if (t === T_FOREST) s *= 0.92;
-  e.x += (dx / d) * s; e.y += (dy / d) * s;
-  e.x = clamp(e.x, 0.2, W - 0.2); e.y = clamp(e.y, 0.2, H - 0.2);
+  const cur = tileAt(e.x, e.y);
+  const curInWater = cur === T_WATER || cur === T_DEEP;
+  // 地形对移动的影响：水中挣扎、雪地/山地/森林减速，让地形各有特色
+  if (curInWater) s *= 0.45;
+  else if (cur === T_SNOW) s *= 0.8;
+  else if (cur === T_STONE) s *= 0.72;
+  else if (cur === T_FOREST) s *= 0.92;
+  const nx = e.x + (dx / d) * s, ny = e.y + (dy / d) * s;
+  const nt = tileAt(nx, ny);
+  // 非龙生物不能从陆地走进水（河/湖是障碍）；已在水中则允许挣扎回岸
+  if (!RACES[e.race].big && !curInWater && (nt === T_WATER || nt === T_DEEP)) return;
+  e.x = clamp(nx, 0.2, W - 0.2); e.y = clamp(ny, 0.2, H - 0.2);
 }
 
 export function tickEntity(e, dt) {
@@ -203,9 +210,10 @@ export function tickEntity(e, dt) {
   switch (e.state) {
     case 'wander': {
       if (Math.random() < 0.18) e.dir += rnd(-1.1, 1.1);
-      // 水里挣扎回岸
       const t2 = tileAt(e.x, e.y);
-      if (t2 === T_WATER || t2 === T_DEEP) {
+      const inWater = t2 === T_WATER || t2 === T_DEEP;
+      // 水里挣扎回岸
+      if (inWater) {
         let gx = 0, gy = 0;
         for (let a = 0; a < 8; a++) {
           const nx = e.x + Math.cos(a * 0.785) * 4, ny = e.y + Math.sin(a * 0.785) * 4;
@@ -219,7 +227,8 @@ export function tickEntity(e, dt) {
       }
       const nx = e.x + Math.cos(e.dir) * spd * dt, ny = e.y + Math.sin(e.dir) * spd * dt;
       const ttt = tileAt(nx, ny);
-      if (ttt === T_DEEP && !RACES[e.race].big) { e.dir += Math.PI + rnd(-0.4, 0.4); }
+      // 陆地上的非龙生物不踏入水；水中生物继续挣扎回岸不受限
+      if (!inWater && !RACES[e.race].big && (ttt === T_WATER || ttt === T_DEEP)) { e.dir += Math.PI + rnd(-0.4, 0.4); }
       else if (!inBounds(nx | 0, ny | 0)) e.dir += Math.PI;
       else if (ttt === T_STONE && Math.random() < 0.5) e.dir += rnd(-1.5, 1.5);
       e.x = clamp(e.x + Math.cos(e.dir) * spd * dt, 0.2, W - 0.2);
