@@ -11,12 +11,23 @@ function screenToWorld(sx, sy) {
     y: (sy * dpr - cv.height / 2) / c.zoom + c.y,
   };
 }
+// 右键擦除时光标用自绘橡皮擦（data URI SVG，热点在擦除头）
+// 注意：SVG 属性用双引号，encodeURIComponent 会编码成 %22，避免与外层 url('...') 的单引号冲突
+const ERASER = (() => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
+    '<rect x="3" y="11" width="15" height="8" rx="2.5" fill="#f29cb6" stroke="#8a4a5e" stroke-width="1.4"/>' +
+    '<rect x="18" y="11" width="4" height="8" rx="1.5" fill="#e6e6e6" stroke="#8a4a5e" stroke-width="1.2"/>' +
+    '<path d="M3 16h14" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></svg>';
+  return "url('data:image/svg+xml," + encodeURIComponent(svg) + "') 19 15, crosshair";
+})();
 // 画布光标随交互状态切换：
-//   默认十字 crosshair · 空格按住抓手 grab · 平移拖拽握紧 grabbing · 悬停可点选对象手型 pointer
+//   默认十字 crosshair · 空格按住抓手 grab · 平移拖拽握紧 grabbing
+//   右键擦除橡皮擦 · 悬停可点选对象手型 pointer
 function updateCursor(hover) {
   let cur = 'crosshair';
   if (input.panning) cur = 'grabbing';
   else if (input.spaceDown) cur = 'grab';
+  else if (input.erasing) cur = ERASER;
   else if (hover) cur = 'pointer';
   cv.style.cursor = cur;
 }
