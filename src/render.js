@@ -98,10 +98,12 @@ export function render(rdt, alpha) {
     }
     if (e.type === 'meteor') {
       const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
-      ctx.fillStyle = 'rgba(255,140,40,0.55)';
-      ctx.beginPath(); ctx.arc(mx, my - 0.9, 0.4, 0, 6.29); ctx.fill();
-      ctx.fillStyle = 'rgba(255,190,90,0.35)';
-      ctx.beginPath(); ctx.arc(mx, my - 1.7, 0.28, 0, 6.29); ctx.fill();
+      // 长火焰尾（沿下落方向向上递减）
+      for (let i = 1; i <= 4; i++) {
+        const off = i * 0.8, a = Math.max(0.08, 0.5 - i * 0.1), rr = 0.5 - i * 0.1;
+        ctx.fillStyle = 'rgba(255,150,50,' + a.toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(mx, my - off, rr, 0, 6.29); ctx.fill();
+      }
       ctx.fillStyle = '#ff8844';
       ctx.beginPath(); ctx.arc(mx, my, 0.55, 0, 6.29); ctx.fill();
       ctx.fillStyle = '#ffdd66';

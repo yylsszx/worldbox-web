@@ -117,9 +117,10 @@ export function tickVolcano(v, dt) {
   v.cd -= dt;
   if (v.cd <= 0) {
     v.cd = rnd(5, 12);
-    spark(v.x, v.y - 1, '#ff7733', 10);
-    burst(v.x, v.y, '#ff4400', 8, 1.5);
-    smoke(v.x, v.y, '#444', 6);
+    spark(v.x, v.y - 1, '#ff7733', 16);
+    burst(v.x, v.y, '#ff4400', 12, 1.8);
+    burst(v.x, v.y, '#ffcc44', 6, 2.2);
+    smoke(v.x, v.y, '#444', 9);
     for (const e of entitiesNear(v.x, v.y, 2.5)) if (e.type === 'creature') { e.hp -= 10; if (e.hp <= 0) killEntity(e); }
     const x0 = clamp(v.x - 2, 0, W - 1), x1 = clamp(v.x + 2, 0, W - 1);
     const y0 = clamp(v.y - 2, 0, H - 1), y1 = clamp(v.y + 2, 0, H - 1);
