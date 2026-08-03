@@ -5,7 +5,7 @@ import { RACES } from './races.js';
 import { logEvent } from './log.js';
 import { saveGame, loadGame } from './save.js';
 import { genWorld } from './world.js';
-import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES } from './sprites.js';
+import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES, TOP_ICONS, makeIconCanvas } from './sprites.js';
 
 // 工具栏像素图标（生物复用游戏内 sprite，其余用 ICONS）
 function makeToolIcon(id) {
@@ -155,17 +155,39 @@ export function setSpeed(n) {
   S.speed = n; S.paused = false;
   document.querySelectorAll('.spd').forEach(b => b.classList.toggle('active', +b.dataset.spd === n));
   document.getElementById('btn-pause').classList.remove('active');
-  document.getElementById('btn-pause').textContent = '⏸️';
+  const pb = document.getElementById('btn-pause');
+  pb.innerHTML = '';
+  pb.appendChild(makeIconCanvas(TOP_ICONS.pause, 20));
   document.getElementById('pause-tag').classList.add('hidden');
 }
 export function togglePause() {
   S.paused = !S.paused;
   const b = document.getElementById('btn-pause');
   b.classList.toggle('active', S.paused);
-  b.textContent = S.paused ? '▶️' : '⏸️';
+  b.innerHTML = '';
+  b.appendChild(makeIconCanvas(S.paused ? TOP_ICONS.play : TOP_ICONS.pause, 20));
   document.getElementById('pause-tag').classList.toggle('hidden', !S.paused);
 }
+function setTopIcon(id, canvas, label) {
+  const btn = document.getElementById(id);
+  btn.innerHTML = '';
+  btn.appendChild(canvas);
+  if (label) { const s = document.createElement('span'); s.textContent = label; btn.appendChild(s); }
+}
 export function initTopBarUI() {
+  setTopIcon('btn-newmap', makeIconCanvas(ICONS.new, 20), '新地图');
+  setTopIcon('btn-pedia', makeIconCanvas(TOP_ICONS.pedia, 20), null);
+  setTopIcon('btn-pause', makeIconCanvas(TOP_ICONS.pause, 20), null);
+  // 品牌像素 logo
+  const brand = document.querySelector('.brand');
+  if (brand) {
+    brand.innerHTML = '';
+    brand.appendChild(makeIconCanvas(TOP_ICONS.logo, 18));
+    const b = document.createElement('b'); b.textContent = 'WorldBox';
+    brand.appendChild(b);
+    const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = 'Web 版上帝模拟器';
+    brand.appendChild(sub);
+  }
   document.getElementById('btn-pause').addEventListener('click', togglePause);
   document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
