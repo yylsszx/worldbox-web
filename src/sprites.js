@@ -623,3 +623,15 @@ export function makeIconCanvas(src, size) {
   if (src) g.drawImage(src, 0, 0, size, size);
   return c;
 }
+
+// 王国首领皇冠
+export const CROWN = canvasOf([
+  '.GGGGGG.',
+  'GGGGGGGG',
+  'GGGGGGGG',
+  '.GGRGGG.',
+  '..GGGG..',
+  '...GG...',
+  '........',
+  '........',
+], { G: '#ffd94a', R: '#d03020' });

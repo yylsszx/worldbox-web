@@ -2,7 +2,7 @@ import { W, H, T_LAVA, T_FOREST } from './constants.js';
 import { S, cv, ctx, off, input } from './state.js';
 import { clamp, rnd } from './utils.js';
 import { RACES } from './races.js';
-import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, DUST } from './sprites.js';
+import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, DUST, CROWN } from './sprites.js';
 
 export function render(rdt, alpha) {
   if (alpha === undefined) alpha = 0;
@@ -198,6 +198,14 @@ export function render(rdt, alpha) {
       ctx.fillText(v.name || '', v.x + 0.5, v.y - 1.5);
     }
     ctx.textAlign = 'left';
+  }
+
+  // 王国首领皇冠（放大视角时显示）
+  if (z > 2) {
+    for (const v of S.villages) {
+      const L = v.leader;
+      if (L && !L.dead) ctx.drawImage(CROWN, L.x - 0.3, L.y - 1.15, 0.6, 0.6);
+    }
   }
 
   // 粒子

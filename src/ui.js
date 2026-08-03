@@ -314,7 +314,10 @@ export function selectEntity(sel) {
     if (sel.infection > 0) html += '<div class="ip-row"><span>瘟疫</span><b style="color:#8fe05a">已感染</b></div>';
     if (sel.village != null) {
       const v = S.villages.find(vv => vv.id === sel.village);
-      if (v) html += '<div class="ip-row"><span>村庄</span><b>' + (v.name || RACES[v.race].name) + ' · ' + (STAGES[v.stage] || STAGES[0]).name + '</b></div>';
+      if (v) {
+        if (v.leader === sel) html += '<div class="ip-row"><span>身份</span><b>👑 ' + RACES[sel.race].name + '首领</b></div>';
+        html += '<div class="ip-row"><span>村庄</span><b>' + (v.name || RACES[v.race].name) + ' · ' + (STAGES[v.stage] || STAGES[0]).name + '</b></div>';
+      }
     }
   } else if (sel.hall !== undefined) {
     const v = S.villages.find(vv => vv.buildings.includes(sel));

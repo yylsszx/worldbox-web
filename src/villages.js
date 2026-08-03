@@ -37,7 +37,7 @@ export function joinVillage(e) {
   const v = {
     id: S.nextVillage++, race: e.race, color: RACES[e.race].color,
     name: villageName(e.race),
-    x: e.x, y: e.y, pop: 1, buildings: [], buildCd: 3, stage: 0,
+    x: e.x, y: e.y, pop: 1, buildings: [], buildCd: 3, stage: 0, leader: null,
   };
   const hall = { x: Math.round(e.x), y: Math.round(e.y), race: e.race, hall: true, hp: 50 };
   S.buildings.push(hall); v.buildings.push(hall);
@@ -50,6 +50,17 @@ export function tickVillages(dt) {
   for (const e of S.entities) if (e.type === 'creature' && e.village != null) counts[e.village] = (counts[e.village] || 0) + 1;
   for (const v of S.villages) {
     v.pop = counts[v.id] || 0;
+    // 王国首领：最年长的成年文明成员（人口≥3），死亡/离村则重选
+    if (v.leader && (v.leader.dead || v.leader.village !== v.id)) v.leader = null;
+    if (!v.leader && SMART.includes(v.race) && v.pop >= 3) {
+      let best = null, maxAge = 0;
+      for (const e of S.entities) {
+        if (e.type === 'creature' && e.race === v.race && e.village === v.id && !e.dead && e.age >= e.mature && e.age > maxAge) {
+          best = e; maxAge = e.age;
+        }
+      }
+      v.leader = best;
+    }
     // 文明阶段推进/回落
     const ns = stageOf(v.pop);
     if (ns !== (v.stage || 0)) {
