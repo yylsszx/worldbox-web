@@ -104,7 +104,14 @@ export function render(rdt, alpha) {
     if (e.type !== 'creature') continue;
     const R = RACES[e.race];
     const s = e.child ? 0.62 : 1;
-    const r = (R.big ? 1.5 : R.race === 'wolf' ? 0.6 : R.race === 'sheep' || R.race === 'cow' ? 0.66 : 0.52) * s;
+    const r = (R.big ? 1.5
+      : R.race === 'wolf' ? 0.6
+      : R.race === 'sheep' || R.race === 'cow' ? 0.66
+      : R.race === 'rabbit' ? 0.48
+      : R.race === 'fox' ? 0.55
+      : R.race === 'bear' ? 0.95
+      : R.race === 'elephant' ? 1.2
+      : 0.52) * s;
     if (r * z < 0.5) continue;
     // 脚下阴影（不随浮动动画）
     if (r * z > 1.2) {

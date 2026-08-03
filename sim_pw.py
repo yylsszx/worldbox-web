@@ -11,6 +11,13 @@ URL = "http://127.0.0.1:%d/index.html" % _httpd.server_address[1]
 errors = []
 results = []
 
+def click_tool(page, id):
+    # 若主工具栏隐藏了该工具（收进「更多」浮层），先展开浮层再点
+    if page.locator('button[data-tool="%s"]:visible' % id).count() == 0:
+        page.locator('#more-btn:visible').click()
+        page.wait_for_timeout(120)
+    page.click('button[data-tool="%s"]:visible' % id)
+
 def check(name, cond, detail=""):
     results.append((name, bool(cond)))
     print(("PASS" if cond else "FAIL") + "  " + name + (("  — " + str(detail)) if detail else ""))
@@ -49,7 +56,7 @@ with sync_playwright() as p:
     lx, ly = land["x"], land["y"]
 
     # ---- 地形画笔测试：森林画在草地上 ----
-    page.click('button[data-tool="forest"]')
+    click_tool(page, 'forest')
     page.mouse.move(lx, ly); page.mouse.down(); page.mouse.up()
     page.wait_for_timeout(300)
     tile_after = page.evaluate("""([x, y]) => {
@@ -82,7 +89,7 @@ with sync_playwright() as p:
         sys.exit(1)
 
     def place(race, n, spot):
-        page.click('button[data-tool="%s"]' % race)
+        click_tool(page, race)
         for i in range(n):
             page.mouse.move(spot["x"] + (i % 3) * 5, spot["y"] + (i // 3) * 5)
             page.mouse.down(); page.mouse.up()

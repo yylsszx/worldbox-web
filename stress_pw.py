@@ -10,6 +10,15 @@ threading.Thread(target=_httpd.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:%d/index.html" % _httpd.server_address[1]
 errors = []
 
+def click_tool(page, id):
+    # 若主工具栏隐藏了该工具（收进「更多」浮层），先展开浮层再点
+    if page.locator('button[data-tool="%s"]:visible' % id).count() == 0:
+        page.locator('#more-btn:visible').click()
+        page.wait_for_timeout(120)
+    page.click('button[data-tool="%s"]:visible' % id)
+
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(
         executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -34,7 +43,7 @@ with sync_playwright() as p:
     }""")
 
     # 画大范围森林（提供燃料）
-    page.click('button[data-tool="forest"]')
+    click_tool(page, 'forest')
     for dx in range(-40, 41, 14):
         for dy in range(-30, 31, 14):
             page.mouse.move(land["x"] + dx, land["y"] + dy)
@@ -42,7 +51,7 @@ with sync_playwright() as p:
             page.wait_for_timeout(30)
 
     # 放 60 只羊
-    page.click('button[data-tool="sheep"]')
+    click_tool(page, 'sheep')
     for i in range(30):
         page.mouse.move(land["x"] - 80 + (i % 10) * 16, land["y"] - 40 + (i // 10) * 24)
         page.mouse.down(); page.mouse.up()
@@ -50,7 +59,7 @@ with sync_playwright() as p:
 
     # 8 倍速 + 天火大面积点燃
     page.evaluate("""() => { window.__S.speed = 8; }""")
-    page.click('button[data-tool="fire"]')
+    click_tool(page, 'fire')
     for i in range(12):
         page.mouse.move(land["x"] - 60 + (i % 4) * 40, land["y"] - 30 + (i // 4) * 30)
         page.mouse.down(); page.mouse.up()

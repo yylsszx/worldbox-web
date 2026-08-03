@@ -19,6 +19,17 @@ def check(name, cond, detail=""):
     results.append((name, bool(cond)))
     print(("PASS" if cond else "FAIL") + "  " + name + (("  — " + str(detail)) if detail else ""))
 
+# 单行工具栏：被折叠进「更多」面板的工具先开面板再点
+def click_tool(page, id):
+    vis = page.evaluate("""(id) => [...document.querySelectorAll('#tool-groups [data-tool="'+id+'"]')]
+        .some(b => b.offsetParent !== null)""", id)
+    if vis:
+        page.click('button[data-tool="%s"]' % id)
+    else:
+        if page.evaluate("() => document.querySelector('#more-panel').classList.contains('hidden')"):
+            page.click('#more-btn'); page.wait_for_timeout(120)
+        page.click('#more-panel [data-tool="%s"]' % id)
+
 with sync_playwright() as p:
     try:
         browser = p.chromium.launch(
@@ -47,7 +58,7 @@ with sync_playwright() as p:
     page.screenshot(path=SHOTS + "/1_initial.png")
 
     # 2. 放置人类
-    page.click('button[data-tool="human"]')
+    click_tool(page, 'human')
     page.mouse.move(500, 400); page.mouse.down()
     page.mouse.move(700, 400, steps=10); page.mouse.move(700, 520, steps=10)
     page.mouse.up()
@@ -67,7 +78,7 @@ with sync_playwright() as p:
     check("帧率正常>10", ai["fps"] > 10, "fps=" + str(ai["fps"]))
 
     # 4. 陨石（飞行中立即有 meteor 实体，落地后产生焦土）
-    page.click('button[data-tool="meteor"]')
+    click_tool(page, 'meteor')
     page.mouse.move(640, 300); page.mouse.down(); page.mouse.up()
     page.wait_for_timeout(500)
     met_fly = page.evaluate("""() => window.__S.entities.filter(e=>e.type==='meteor').length""")
@@ -78,11 +89,11 @@ with sync_playwright() as p:
     check("陨石召唤/爆炸生效", met_fly > 0 or met["dirts"] > 0, "flying=%d %s" % (met_fly, json.dumps(met)))
 
     # 5. 龙卷风/闪电/火山
-    page.click('button[data-tool="tornado"]')
+    click_tool(page, 'tornado')
     page.mouse.move(640, 400); page.mouse.down(); page.mouse.up()
-    page.click('button[data-tool="lightning"]')
+    click_tool(page, 'lightning')
     page.mouse.move(500, 300); page.mouse.down(); page.mouse.up()
-    page.click('button[data-tool="volcano"]')
+    click_tool(page, 'volcano')
     page.mouse.move(800, 450); page.mouse.down(); page.mouse.up()
     page.wait_for_timeout(2500)
     dis = page.evaluate("""() => {
@@ -101,11 +112,11 @@ with sync_playwright() as p:
     check("火山存活并经历喷发周期", vol2["vol"] > 0, json.dumps(vol2))
 
     # 6. 巨龙/瘟疫/甘霖
-    page.click('button[data-tool="dragon"]')
+    click_tool(page, 'dragon')
     page.mouse.move(900, 350); page.mouse.down(); page.mouse.up()
-    page.click('button[data-tool="virus"]')
+    click_tool(page, 'virus')
     page.mouse.move(640, 500); page.mouse.down(); page.mouse.up()
-    page.click('button[data-tool="rain"]')
+    click_tool(page, 'rain')
     page.mouse.move(640, 500); page.mouse.down(); page.mouse.up()
     page.wait_for_timeout(2000)
     misc = page.evaluate("""() => {
@@ -117,8 +128,20 @@ with sync_playwright() as p:
     check("巨龙/瘟疫/甘霖触发", misc["dragons"] > 0, json.dumps(misc))
 
     # 6b. 天火 + 火焰对象结构（修复 Map 解构后 f 必须为 {x,y,hp}，渲染不再 NaN）
-    page.click('button[data-tool="fire"]')
-    page.mouse.move(640, 500); page.mouse.down(); page.mouse.up()
+    click_tool(page, 'fire')
+    fspot = page.evaluate("""() => {
+        const S = window.__S, c = S.cam, dpr = cv.width / cv.clientWidth;
+        const rect = cv.getBoundingClientRect();
+        const w = S.w, lo = Math.floor(w * 0.2), hi = Math.floor(w * 0.8);
+        for (let y = lo; y < hi; y += 5) for (let x = lo; x < hi; x += 5) {
+            const t = S.tiles[y * w + x];
+            if (t === 3 || t === 4) return { x: (x + 0.5 - c.x) * c.zoom + cv.clientWidth / 2 / dpr + rect.left,
+                                             y: (y + 0.5 - c.y) * c.zoom + cv.clientHeight / 2 / dpr + rect.top };
+        }
+        return null;
+    }""")
+    if fspot:
+        page.mouse.move(fspot["x"], fspot["y"]); page.mouse.down(); page.mouse.up()
     page.wait_for_timeout(400)
     fire_data = page.evaluate("""() => {
         const S = window.__S;
@@ -133,13 +156,13 @@ with sync_playwright() as p:
 
     # 7. 存档读取
     page.evaluate("""() => { window.__S.speed = 1; window.__S.paused = true; }""")
-    page.click('button[data-tool="save"]'); page.wait_for_timeout(300)
-    page.click('button[data-tool="load"]'); page.wait_for_timeout(300)
+    click_tool(page, 'save'); page.wait_for_timeout(300)
+    click_tool(page, 'load'); page.wait_for_timeout(300)
     saved = page.evaluate("""() => localStorage.getItem('worldbox_web_save_v1') !== null""")
     check("保存到 localStorage", saved)
 
     # 8. 右键擦除（先在目标位置放个人类，再右键同一位置）
-    page.click('button[data-tool="human"]')
+    click_tool(page, 'human')
     page.mouse.click(640, 400)
     page.wait_for_timeout(300)
     before = page.evaluate("""() => window.__S.entities.filter(e=>e.type==='creature').length""")
