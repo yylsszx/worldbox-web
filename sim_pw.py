@@ -30,17 +30,18 @@ with sync_playwright() as p:
     land = page.evaluate("""() => {
         const S = window.__S, c = S.cam, dpr = cv.width / cv.clientWidth;
         const rect = cv.getBoundingClientRect();
+        const w = S.w, lo = Math.floor(w * 0.2), hi = Math.floor(w * 0.8);
         let tx = -1, ty = -1;
         outer:
-        for (let y = 60; y < 180; y += 8) for (let x = 60; x < 180; x += 8) {
-            const t = S.tiles[y * 240 + x];
+        for (let y = lo; y < hi; y += 8) for (let x = lo; x < hi; x += 8) {
+            const t = S.tiles[y * w + x];
             if (t === 3 || t === 4) { tx = x; ty = y; break outer; }
         }
         if (tx < 0) return null;
         const wx = tx + 0.5, wy = ty + 0.5;
         return { x: (wx - c.x) * c.zoom + cv.clientWidth / 2 / dpr + rect.left,
                  y: (wy - c.y) * c.zoom + cv.clientHeight / 2 / dpr + rect.top,
-                 tile: S.tiles[ty * 240 + tx] };
+                 tile: S.tiles[ty * w + tx] };
     }""")
     check("找到陆地放置点", land is not None and land["tile"] in (3, 4), json.dumps(land))
     if not land:
@@ -56,7 +57,7 @@ with sync_playwright() as p:
         const rect = cv.getBoundingClientRect();
         const wx = ((x - rect.left) * dpr - cv.width / 2) / c.zoom + c.x;
         const wy = ((y - rect.top) * dpr - cv.height / 2) / c.zoom + c.y;
-        return S.tiles[Math.round(wy) * 240 + Math.round(wx)]; }""", [lx, ly])
+        return S.tiles[Math.round(wy) * S.w + Math.round(wx)]; }""", [lx, ly])
     check("地形画笔写入生效(森林tile=4)", tile_after == 4, "tile=" + str(tile_after))
 
     # ---- 分区放置文明（敌对种族分开） ----
@@ -64,13 +65,14 @@ with sync_playwright() as p:
     spots = page.evaluate("""() => {
         const S = window.__S, c = S.cam, dpr = cv.width / cv.clientWidth;
         const rect = cv.getBoundingClientRect();
+        const w = S.w, lo = Math.floor(w * 0.2), hi = Math.floor(w * 0.8);
         const toScreen = (wx, wy) => ({
             x: (wx - c.x) * c.zoom + cv.clientWidth / 2 / dpr + rect.left,
             y: (wy - c.y) * c.zoom + cv.clientHeight / 2 / dpr + rect.top });
         const found = [];
         outer:
-        for (let y = 40; y < 200 && found.length < 3; y += 20) for (let x = 40; x < 200; x += 20) {
-            const t = S.tiles[y * 240 + x];
+        for (let y = lo; y < hi && found.length < 3; y += 20) for (let x = lo; x < hi; x += 20) {
+            const t = S.tiles[y * w + x];
             if (t === 3 || t === 4) { found.push(toScreen(x + 0.5, y + 0.5)); if (found.length >= 3) break outer; }
         }
         return found;

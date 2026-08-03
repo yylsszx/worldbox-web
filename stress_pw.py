@@ -24,8 +24,9 @@ with sync_playwright() as p:
     land = page.evaluate("""() => {
         const S = window.__S, c = S.cam, dpr = cv.width / cv.clientWidth;
         const rect = cv.getBoundingClientRect();
-        for (let y = 50; y < 200; y += 10) for (let x = 50; x < 200; x += 10) {
-            const t = S.tiles[y * 240 + x];
+        const w = S.w, lo = Math.floor(w * 0.2), hi = Math.floor(w * 0.8);
+        for (let y = lo; y < hi; y += 10) for (let x = lo; x < hi; x += 10) {
+            const t = S.tiles[y * w + x];
             if (t === 3) return { x: (x+0.5-c.x)*c.zoom + cv.clientWidth/2/dpr + rect.left,
                                    y: (y+0.5-c.y)*c.zoom + cv.clientHeight/2/dpr + rect.top };
         }

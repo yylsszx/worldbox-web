@@ -42,7 +42,7 @@ with sync_playwright() as p:
         for (let i = 0; i < S.tiles.length; i++) counts[S.tiles[i]] = (counts[S.tiles[i]]||0)+1;
         return { tiles: S.tiles.length, kinds: Object.keys(counts).length, counts, ent: S.entities.length, fps: S.fps };
     }""")
-    check("世界瓦片数=57600", w["tiles"] == 57600, w["tiles"])
+    check("世界瓦片数=250000", w["tiles"] == 250000, w["tiles"])
     check("地形多样性>=6种", w["kinds"] >= 6, json.dumps(w["counts"]))
     page.screenshot(path=SHOTS + "/1_initial.png")
 
