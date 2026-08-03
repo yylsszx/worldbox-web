@@ -46,11 +46,12 @@ body {
 /* ---------- 底部工具栏 ---------- */
 #toolbar {
   display: flex; align-items: stretch; gap: 6px;
-  height: 82px; padding: 6px 10px;
+  min-height: 82px; max-height: 46vh; padding: 6px 10px;
   background: #131c29; border-top: 1px solid #2a3a52;
-  overflow-x: auto; flex-shrink: 0; z-index: 10;
+  flex-wrap: wrap; align-content: flex-start;
+  overflow-y: auto; flex-shrink: 0; z-index: 10;
 }
-#toolbar::-webkit-scrollbar { height: 6px; }
+#toolbar::-webkit-scrollbar { width: 6px; height: 6px; }
 #toolbar::-webkit-scrollbar-track { background: #0e1520; border-radius: 3px; }
 #toolbar::-webkit-scrollbar-thumb { background: #2d3c50; border-radius: 3px; }
 #toolbar::-webkit-scrollbar-thumb:hover { background: #3a4c66; }
@@ -63,11 +64,15 @@ body {
   padding: 1px 4px; flex-shrink: 0;
 }
 .gbtns { display: flex; gap: 4px; flex: 1; }
+#tool-groups {
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px;
+  flex: 1 1 auto; min-width: 0;
+}
 .tool {
   background: #1c2839; color: #c8d6e8; border: 1px solid #2c3e58;
   border-radius: 7px; padding: 4px 6px; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-size: 10px; line-height: 1.05; text-align: center; width: 50px; flex-shrink: 0;
+  font-size: 10px; line-height: 1.05; text-align: center; width: 50px; height: 54px; flex-shrink: 0;
 }
 .tool .t-ico { font-size: 15px; line-height: 1; }
 .tool:hover { background: #26384f; }
@@ -172,6 +177,11 @@ body {
 }
 @media (max-width: 760px) {
   #worldctl { display: none; }
-  .tool { width: 44px; }
-  #toolbar { height: 72px; }
+  .tool { width: 44px; height: 46px; }
+  #toolbar { min-height: 72px; }
+}
+@media (max-width: 520px) {
+  .tool { width: 40px; }
+  .group { padding-right: 5px; }
+  #toolbar, #tool-groups { gap: 4px; }
 }

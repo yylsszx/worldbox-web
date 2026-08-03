@@ -63,6 +63,19 @@ export function buildToolbar() {
     gd.appendChild(t); gd.appendChild(btns);
     host.appendChild(gd);
   }
+  // 存档组：与工具组一起放进 #tool-groups，窄屏时统一换行排布
+  const saveGd = document.createElement('div'); saveGd.className = 'group';
+  const saveT = document.createElement('div'); saveT.className = 'gtitle'; saveT.textContent = '存档';
+  const saveBtns = document.createElement('div'); saveBtns.className = 'gbtns';
+  const SAVE_T = [['save', '💾', '保存', '保存到浏览器'], ['load', '📂', '读取', '读取存档'], ['new', '🗺️', '新世界', '重新生成世界']];
+  for (const [id, ico, name, title] of SAVE_T) {
+    const b = document.createElement('button');
+    b.className = 'tool'; b.dataset.tool = id; b.title = title;
+    b.innerHTML = '<span class="t-ico">' + ico + '</span><span>' + name + '</span>';
+    saveBtns.appendChild(b);
+  }
+  saveGd.appendChild(saveT); saveGd.appendChild(saveBtns);
+  host.appendChild(saveGd);
   // 存档按钮
   document.querySelectorAll('.tool[data-tool]').forEach(b => {
     const id = b.dataset.tool;
