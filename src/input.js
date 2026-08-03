@@ -11,23 +11,33 @@ function screenToWorld(sx, sy) {
     y: (sy * dpr - cv.height / 2) / c.zoom + c.y,
   };
 }
+// 画布光标随交互状态切换：
+//   默认十字 crosshair · 空格按住抓手 grab · 平移拖拽握紧 grabbing · 悬停可点选对象手型 pointer
+function updateCursor(hover) {
+  let cur = 'crosshair';
+  if (input.panning) cur = 'grabbing';
+  else if (input.spaceDown) cur = 'grab';
+  else if (hover) cur = 'pointer';
+  cv.style.cursor = cur;
+}
 function onDown(e) {
   const sx = e.clientX - cv.getBoundingClientRect().left, sy = e.clientY - cv.getBoundingClientRect().top;
   const w = screenToWorld(sx, sy);
   input.mouse.x = w.x; input.mouse.y = w.y; input.mouse.in = true;
   input.lastPan = null;
   if (e.button === 1 || (input.spaceDown && e.button === 0)) {
-    input.panning = true; input.panBySpace = input.spaceDown && e.button === 0; input.lastPan = { sx, sy }; return;
+    input.panning = true; input.panBySpace = input.spaceDown && e.button === 0; input.lastPan = { sx, sy }; updateCursor(); return;
   }
   void w;
-  if (e.button === 2) { input.erasing = true; S.tip = ''; brushAt(w.x, w.y, 'erase'); return; }
+  if (e.button === 2) { input.erasing = true; S.tip = ''; brushAt(w.x, w.y, 'erase'); updateCursor(); return; }
   // 左键：点击命中实体/建筑则选中查看，否则清除选中并正常使用工具
   const hit = pickEntity(w.x, w.y);
-  if (hit) { selectEntity(hit); return; }
+  if (hit) { selectEntity(hit); updateCursor(); return; }
   selectEntity(null);
   input.drawing = true;
   brushAt(w.x, w.y, S.tool);
   input.lastBrush = performance.now();
+  updateCursor();
 }
 // 点击拾取：优先最近的生物，其次建筑
 function pickEntity(wx, wy) {
@@ -51,6 +61,7 @@ function onMove(e) {
     const c = S.cam, dpr = cv.width / cv.clientWidth;
     c.x -= (sx - input.lastPan.sx) * dpr / c.zoom; c.y -= (sy - input.lastPan.sy) * dpr / c.zoom;
     input.lastPan = { sx, sy };
+    updateCursor();
     return;
   }
   const now = performance.now();
@@ -58,11 +69,14 @@ function onMove(e) {
     brushAt(w.x, w.y, input.erasing ? 'erase' : S.tool);
     input.lastBrush = now;
   }
+  const hover = !input.drawing && !input.erasing && pickEntity(w.x, w.y);
+  updateCursor(!!hover);
 }
 function onUp(e) {
   if (e.button === 1) { input.panning = false; input.panBySpace = false; input.lastPan = null; }
   else if (e.button === 0) { input.drawing = false; input.panning = false; input.panBySpace = false; input.lastPan = null; }
   else if (e.button === 2) input.erasing = false;
+  updateCursor();
 }
 cv.addEventListener('mousedown', onDown);
 window.addEventListener('mousemove', onMove);
@@ -78,20 +92,21 @@ cv.addEventListener('wheel', e => {
   const { min, max } = zoomLimits();
   c.zoom = clamp(c.zoom * f, min, max);
 }, { passive: false });
-cv.addEventListener('mouseleave', () => { input.mouse.in = false; });
+cv.addEventListener('mouseleave', () => { input.mouse.in = false; updateCursor(); });
 window.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { e.preventDefault(); togglePause(); } // 暂停改为 P，空格专用于平移
   if (e.key === '1') setSpeed(1);
   if (e.key === '2') setSpeed(2);
   if (e.key === '3') setSpeed(4);
   if (e.key === '4') setSpeed(8);
-  if (e.code === 'Space') { e.preventDefault(); input.spaceDown = true; }
+  if (e.code === 'Space') { e.preventDefault(); input.spaceDown = true; updateCursor(); }
 });
 window.addEventListener('keyup', e => {
   if (e.code === 'Space') {
     input.spaceDown = false;
     // 空格一松开平移立即失效（即使鼠标仍按住），仅限空格发起的平移，中键平移不受影响
     if (input.panBySpace) { input.panning = false; input.panBySpace = false; input.lastPan = null; }
+    updateCursor();
   }
 });
 window.addEventListener('resize', resize);
