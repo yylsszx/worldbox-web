@@ -24,16 +24,7 @@
       <span class="stat" title="建筑"><span class="ico">🏠</span><b id="st-build">0</b></span>
     </div>
     <div id="worldctl">
-      <input id="seed-input" type="text" maxlength="12" placeholder="种子" title="世界种子：输入相同的种子会生成相同的地图">
-      <select id="template-select" title="地图模板">
-        <option value="classic">大陆</option>
-        <option value="archipelago">群岛</option>
-        <option value="ring">环形岛</option>
-        <option value="mountains">山地</option>
-        <option value="frozen">冰原</option>
-        <option value="scorched">熔岩带</option>
-      </select>
-      <button id="btn-seed" class="ctl" title="按种子与模板重新生成">🎲</button>
+      <button id="btn-newmap" class="ctl" title="创建新世界（种子 / 模板 / 大小）">🗺️ 新地图</button>
       <button id="btn-pedia" class="ctl" title="图鉴">📖</button>
       <button id="btn-sound" class="ctl" title="背景音乐开关">🔊</button>
     </div>
@@ -76,6 +67,33 @@
         <button class="pp-tab" data-tab="civil">文明史</button>
       </div>
       <div id="pp-body"></div>
+    </div>
+    <div id="newmap-modal" class="hidden">
+      <div id="newmap-box">
+        <div class="nm-title">🌍 新世界</div>
+        <div class="nm-row"><label>种子</label><input id="nm-seed" type="text" maxlength="12" placeholder="留空则随机" title="相同的种子生成相同的地图"></div>
+        <div class="nm-row"><label>模板</label>
+          <select id="nm-template">
+            <option value="classic">大陆</option>
+            <option value="archipelago">群岛</option>
+            <option value="ring">环形岛</option>
+            <option value="mountains">山地</option>
+            <option value="frozen">冰原</option>
+            <option value="scorched">熔岩带</option>
+          </select>
+        </div>
+        <div class="nm-row"><label>大小</label>
+          <div id="nm-sizes">
+            <button class="nm-size" data-size="small" title="300×300">小 300</button>
+            <button class="nm-size active" data-size="medium" title="500×500">中 500</button>
+            <button class="nm-size" data-size="large" title="800×800">大 800</button>
+          </div>
+        </div>
+        <div class="nm-actions">
+          <button id="nm-cancel" class="ctl">取消</button>
+          <button id="nm-ok" class="ctl primary">生成</button>
+        </div>
+      </div>
     </div>
   </main>
 

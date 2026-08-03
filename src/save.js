@@ -1,5 +1,5 @@
-import { W, H, SAVE_KEY } from './constants.js';
-import { S } from './state.js';
+import { W, H, SAVE_KEY, setWorldSize } from './constants.js';
+import { S, off } from './state.js';
 import { buildTileData } from './tiles.js';
 import { toast } from './notify.js';
 
@@ -7,6 +7,7 @@ export function saveGame() {
   try {
     const data = {
       v: 1, seed: S.seed, time: S.time,
+      w: S.w, h: S.h,
       nextId: S.nextId, nextVillage: S.nextVillage,
       tiles: Array.from(S.tiles),
       entities: S.entities.map(e => ({
@@ -34,6 +35,10 @@ export function loadGame() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) { toast('⚠️ 没有找到存档'); return; }
     const d = JSON.parse(raw);
+    // 尺寸：优先存档记录的尺寸；旧存档（无 w/h 字段）回退 240×240
+    setWorldSize(d.w || 240, d.h || 240);
+    S.w = W; S.h = H;
+    off.width = W * 8; off.height = H * 8;
     if (!d.tiles || d.tiles.length !== W * H) { toast('⚠️ 存档数据损坏'); return; }
     S.tiles = Uint8Array.from(d.tiles);
     S.seed = d.seed; S.time = d.time;

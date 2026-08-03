@@ -3,6 +3,7 @@ import { W, H } from './constants.js';
 // 全局可变状态：模拟数据 + 相机 + 当前工具
 export const S = {
   tiles: new Uint8Array(W * H),
+  w: W, h: H,               // 当前世界尺寸（生成/读取时更新）
   entities: [], buildings: [], villages: [],
   fires: new Map(),       // "x,y" -> {x,y,hp}
   volcanoes: [],          // {x,y,cd}

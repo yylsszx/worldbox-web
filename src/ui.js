@@ -83,7 +83,7 @@ export function buildToolbar() {
     b.addEventListener('click', () => {
       if (id === 'save') saveGame();
       if (id === 'load') loadGame();
-      if (id === 'new') { if (confirm('确定要重新生成世界吗？当前世界将被覆盖。')) { regenerate(); } }
+      if (id === 'new') openNewMapModal();
     });
   });
 }
@@ -190,16 +190,31 @@ export function setBrushShape(sh) {
   document.getElementById('shape-square').classList.toggle('active', sh === 'square');
   document.getElementById('shape-circle').classList.toggle('active', sh === 'circle');
 }
-// 按当前种子 + 模板重新生成世界；种子留空则随机并回填实际种子
-function regenerate() {
-  const inp = document.getElementById('seed-input');
-  const s = genWorld(inp.value.trim(), document.getElementById('template-select').value);
-  if (!inp.value.trim()) inp.value = s;
+// 新世界弹窗：种子 / 模板 / 大小，确认后生成
+let lastSeed = '', lastTemplate = 'classic', curSize = 'medium';
+function setNmSize(size) {
+  curSize = size;
+  document.querySelectorAll('.nm-size').forEach(b => b.classList.toggle('active', b.dataset.size === size));
 }
-export function initSeedUI() {
-  document.getElementById('btn-seed').addEventListener('click', regenerate);
-  document.getElementById('seed-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') regenerate();
+function openNewMapModal() {
+  document.getElementById('nm-seed').value = lastSeed;
+  document.getElementById('nm-template').value = lastTemplate;
+  setNmSize(curSize);
+  document.getElementById('newmap-modal').classList.remove('hidden');
+}
+function closeNewMapModal() {
+  document.getElementById('newmap-modal').classList.add('hidden');
+}
+export function initNewMapUI() {
+  document.getElementById('btn-newmap').addEventListener('click', openNewMapModal);
+  document.getElementById('nm-cancel').addEventListener('click', closeNewMapModal);
+  document.getElementById('newmap-modal').addEventListener('click', e => { if (e.target.id === 'newmap-modal') closeNewMapModal(); });
+  document.querySelectorAll('.nm-size').forEach(b => b.addEventListener('click', () => setNmSize(b.dataset.size)));
+  document.getElementById('nm-ok').addEventListener('click', () => {
+    lastSeed = document.getElementById('nm-seed').value.trim();
+    lastTemplate = document.getElementById('nm-template').value;
+    genWorld(lastSeed, lastTemplate, curSize);
+    closeNewMapModal();
   });
 }
 const STATE_NAMES = {

@@ -1,5 +1,5 @@
-import { W, H, T_DEEP, T_WATER, T_SAND, T_GRASS, T_FOREST, T_STONE, T_SNOW, T_LAVA } from './constants.js';
-import { S } from './state.js';
+import { W, H, SIZES, setWorldSize, T_DEEP, T_WATER, T_SAND, T_GRASS, T_FOREST, T_STONE, T_SNOW, T_LAVA } from './constants.js';
+import { S, off } from './state.js';
 import { fbm, clamp } from './utils.js';
 import { buildTileData } from './tiles.js';
 import { toast } from './notify.js';
@@ -45,7 +45,12 @@ export function seedNum(s) {
   return h >>> 0;
 }
 
-export function genWorld(seed, template) {
+export function genWorld(seed, template, size) {
+  const n = (size && SIZES[size]) || SIZES.medium;
+  setWorldSize(n, n);
+  S.w = W; S.h = H;
+  S.tiles = new Uint8Array(W * H);
+  off.width = W * 8; off.height = H * 8;
   S.seed = (seed != null && String(seed) !== '') ? seedNum(String(seed)) : (Math.random() * 1e9) | 0;
   const tp = TEMPLATES[template] || TEMPLATES.classic;
   const t = S.tiles;
@@ -86,7 +91,7 @@ export function genWorld(seed, template) {
   S.fires = new Map(); S.volcanoes = []; S.rains = [];
   S.particles = []; S.lfx = []; S.time = 0;
   S.nextId = 1; S.nextVillage = 1;
-  S.cam.x = W / 2; S.cam.y = H / 2; S.cam.zoom = Math.min(innerWidth, innerHeight) / 240;
+  S.cam.x = W / 2; S.cam.y = H / 2; S.cam.zoom = Math.min(innerWidth, innerHeight) / Math.max(W, H);
   buildTileData();
   toast('新世界已生成（' + W + '×' + H + '，' + tp.name + '，种子 ' + S.seed + '）');
   return S.seed;

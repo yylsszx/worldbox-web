@@ -1,5 +1,7 @@
 // 世界常量：地图尺寸 / 瓦片类型 / 实体上限 / 存档标识
-export const W = 240, H = 240;                       // 瓦片数
+export let W = 240, H = 240;                       // 瓦片数（动态，生成世界时可改）
+export const SIZES = { small: 300, medium: 500, large: 800 }; // 地图大小三档
+export function setWorldSize(w, h) { W = w; H = h; }
 export const T_DEEP = 0, T_WATER = 1, T_SAND = 2, T_GRASS = 3,
       T_FOREST = 4, T_STONE = 5, T_SNOW = 6, T_LAVA = 7, T_DIRT = 8;
 export const TILE_NAMES = ['深水','浅水','沙地','草地','森林','石山','雪地','熔岩','焦土'];
