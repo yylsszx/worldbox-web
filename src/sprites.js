@@ -23,7 +23,7 @@ function canvasOf(rows, pal) {
 
 const HR = RACES.human, ER = RACES.elf, DR = RACES.dwarf, OR = RACES.orc,
       SR = RACES.sheep, CR = RACES.cow, WR = RACES.wolf, BR = RACES.dragon,
-      RR = RACES.rabbit, FR = RACES.fox, BB = RACES.bear, EP = RACES.elephant;
+      BB = RACES.bear;
 
 const humanM = canvasOf([
   '..HHHH..',
@@ -89,25 +89,29 @@ const dwarfF = canvasOf([
 ], { H: DR.hair[1], S: DR.skin, E: '#2a2a2a', B: DR.color, L: '#4a4a4a' });
 
 const orcM = canvasOf([
-  '.GGGGGG.',
-  '.GSSSSG.',
-  '..EESE..',
-  '.WWWWWW.',
-  '..SSSS..',
-  '..SSSS..',
-  '..LLLL..',
-  '..LLLL..',
-], { G: OR.color, S: OR.skin, E: '#111111', W: '#eeeeee', L: '#4a4a4a' });
+  '..dddd....',
+  '.dSSSSd...',
+  '.GSSSSG...',
+  '..ESSS....',
+  'GWWWWWWW..',
+  '.SSSSSSSS.',
+  '.SSSSSSSS.',
+  '.LL.LL....',
+  '.LL.LL....',
+  '..........',
+], { d: OR.hair[0], G: OR.color, S: OR.skin, E: '#d03020', W: '#eeeeee', L: '#4a4a4a' });
 const orcF = canvasOf([
-  '.GGGGGG.',
-  '.GSSSSG.',
-  '..EESE..',
-  '.WWWWWW.',
-  '..SSSS..',
-  '..SSSS..',
-  '..LLLL..',
-  '..LLLL..',
-], { G: OR.color, S: OR.skin, E: '#111111', W: '#eeeeee', L: '#4a4a4a' });
+  '..dddd....',
+  '.ddSSdd...',
+  '.GSSSSG...',
+  '..ESSS....',
+  'GWWWWWWW..',
+  '.SSSSSSSS.',
+  '.SSSSSSSS.',
+  '.LL.LL....',
+  '.LL.LL....',
+  '..........',
+], { d: OR.hair[0], G: OR.color, S: OR.skin, E: '#d03020', W: '#eeeeee', L: '#4a4a4a' });
 
 const sheep = canvasOf([
   '.wwwwww...',
@@ -142,28 +146,6 @@ const wolf = canvasOf([
   '.LL.LL....',
 ], { d: '#3a3a44', S: WR.skin, E: '#111111', G: WR.color, L: '#444444' });
 
-const rabbit = canvasOf([
-  'ee........',
-  'ee........',
-  'SSSSSS....',
-  'ESSSS.....',
-  '.RRRRRR...',
-  '.RR.RR....',
-  '..........',
-  '..........',
-], { e: RR.skin, S: RR.skin, E: '#2a2a2a', R: RR.color });
-
-const fox = canvasOf([
-  '.dd.......',
-  '.dd.......',
-  'SSSSSS....',
-  'ESSSS.....',
-  'GGGGGGGGdd',
-  'GGGGGGGGdd',
-  '.LL.LL....',
-  '.LL.LL....',
-], { d: '#3a2a1a', S: FR.skin, E: '#1a1a1a', G: FR.color, L: '#6a4a2a' });
-
 const bear = canvasOf([
   '.dd..dd...',
   '.dd..dd...',
@@ -174,17 +156,6 @@ const bear = canvasOf([
   '.LL.LL....',
   '.LL.LL....',
 ], { d: '#3a2a1a', S: BB.skin, E: '#1a1a1a', B: BB.color, L: '#3a2a1a' });
-
-const elephant = canvasOf([
-  'TT........',
-  'TT........',
-  'SSSSSS....',
-  'ESSSS.....',
-  'GGGGGGGGG.',
-  'GGGGGGGGG.',
-  '.LL.LL....',
-  '.LL.LL....',
-], { T: '#e8ddc8', S: EP.skin, E: '#2a2a2a', G: EP.color, L: '#5a5146' });
 
 const dragon = canvasOf([
   '..d.d...........',
@@ -207,35 +178,34 @@ export const SPRITES = {
   sheep: { m: sheep, f: sheep },
   cow: { m: cow, f: cow },
   wolf: { m: wolf, f: wolf },
-  rabbit: { m: rabbit, f: rabbit },
-  fox: { m: fox, f: fox },
   bear: { m: bear, f: bear },
-  elephant: { m: elephant, f: elephant },
   dragon: { m: dragon, f: dragon },
 };
 
 /* ---------------- 建筑 / 火山 ---------------- */
 const HOUSE_ROWS = [
-  '..CCCC..',
-  '.CCCCCC.',
-  'BBBBBBBB',
-  'BBWWWWBB',
-  'BWWWWWWB',
-  'BWWWWWWB',
-  'BBWWWWBB',
-  'BBBBBBBB',
-];
-const HALL_ROWS = [
   '..CCCCCC..',
   '.CCCCCCCC.',
   'CCCCCCCCCC',
   'BBBBBBBBBB',
-  'BBWWWWWWBB',
   'BWWWWWWWWB',
+  'BWDDWWDDWB',
+  'BWDDWWDDWB',
   'BWWWWWWWWB',
-  'BWWWWWWWWB',
-  'BBWWWWWWBB',
   'BBBBBBBBBB',
+];
+const HALL_ROWS = [
+  '..CCCCCCCC..',
+  '.CCCCCCCCCC.',
+  'CCCCCCCCCCCC',
+  'CCCCCCCCCCCC',
+  'BBBBBBBBBBBB',
+  'BWWWWWWWWWWB',
+  'BWDDDDDDDDWB',
+  'BWDDDDDDDDWB',
+  'BWDDDDDDDDWB',
+  'BWWWWWWWWWWB',
+  'BBBBBBBBBBBB',
 ];
 const BUILD_CACHE = { house: {}, hall: {} };
 export function buildingSprite(race, hall) {
@@ -243,7 +213,7 @@ export function buildingSprite(race, hall) {
   const key = hall ? 'hall' : 'house';
   let c = BUILD_CACHE[key][race];
   if (!c) {
-    c = canvasOf(hall ? HALL_ROWS : HOUSE_ROWS, { C: color, B: '#8a6a48', W: '#3a2c1e' });
+    c = canvasOf(hall ? HALL_ROWS : HOUSE_ROWS, { C: color, B: '#8a6a48', W: '#e8d9b8', D: '#5a3c22' });
     BUILD_CACHE[key][race] = c;
   }
   return c;

@@ -12,6 +12,18 @@ function stageOf(pop) {
   return s;
 }
 
+// 村庄命名（中文风格，按种族取名）
+const VILLAGE_NAMES = {
+  human: ['格林', '橡木', '河谷', '白石', '晨露', '金穗', '风车', '杉木'],
+  elf: ['银叶', '月影', '翡翠', '星语', '晨雾', '流萤', '青苔', '夜歌'],
+  dwarf: ['铁炉', '石锤', '熔岩', '金矿', '深岩', '锻火', '矿脉', '铜须'],
+  orc: ['血牙', '裂颅', '骨堆', '战吼', '碎骨', '黑石', '屠场', '角裂'],
+};
+function villageName(race) {
+  const pool = VILLAGE_NAMES[race] || VILLAGE_NAMES.human;
+  return pool[(Math.random() * pool.length) | 0] + '村';
+}
+
 export function joinVillage(e) {
   if (e.type !== 'creature' || !RACES[e.race] || RACES[e.race].diet === 'carn') return;
   let best = null, bd = 1e9;
@@ -24,12 +36,13 @@ export function joinVillage(e) {
   if (S.villages.length >= MAX_VILLAGE) return;
   const v = {
     id: S.nextVillage++, race: e.race, color: RACES[e.race].color,
+    name: villageName(e.race),
     x: e.x, y: e.y, pop: 1, buildings: [], buildCd: 3, stage: 0,
   };
   const hall = { x: Math.round(e.x), y: Math.round(e.y), race: e.race, hall: true, hp: 50 };
   S.buildings.push(hall); v.buildings.push(hall);
   S.villages.push(v);
-  logEvent('🏘️ ' + RACES[e.race].name + '族建立了新村庄');
+  logEvent('🏘️ ' + RACES[e.race].name + '族建立了「' + v.name + '」');
   e.village = v.id;
 }
 export function tickVillages(dt) {

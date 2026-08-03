@@ -6,10 +6,7 @@ export const RACES = {
   sheep:  { name: '羊',   color: '#e6e6e6', skin: '#f5f5f0', speed: 0.85, maxHp: 10, atk: 0, lifespan: 75, mature: 10, preg: 12, mateCd: 26, diet: 'herb' },
   cow:    { name: '牛',   color: '#a07850', skin: '#8a6240', speed: 0.78, maxHp: 26, atk: 1, lifespan: 85, mature: 12, preg: 16, mateCd: 30, diet: 'herb' },
   wolf:   { name: '狼',   color: '#9a9aa2', skin: '#8a8a92', speed: 1.7,  maxHp: 15, atk: 4, lifespan: 80, mature: 10, preg: 10, mateCd: 22, diet: 'carn' },
-  rabbit: { name: '兔',   color: '#c99a72', skin: '#e2c9a6', speed: 1.05, maxHp: 6, atk: 0, lifespan: 55, mature: 5, preg: 7, mateCd: 18, diet: 'herb' },
-  fox:    { name: '狐狸', color: '#d9743a', skin: '#e8a05e', speed: 1.6,  maxHp: 12, atk: 3, lifespan: 85, mature: 11, preg: 11, mateCd: 26, diet: 'carn' },
   bear:   { name: '熊',   color: '#6b4a32', skin: '#7a5a3e', speed: 0.85, maxHp: 75, atk: 9, lifespan: 120, mature: 16, preg: 24, mateCd: 42, diet: 'carn' },
-  elephant: { name: '象', color: '#8a7f6d', skin: '#a09482', speed: 0.7, maxHp: 130, atk: 4, lifespan: 150, mature: 18, preg: 40, mateCd: 60, diet: 'herb' },
   dragon: { name: '龙',   color: '#d64545', skin: '#c03030', speed: 1.55, maxHp: 220, atk: 24, lifespan: 999, mature: 60, preg: 90, mateCd: 150, diet: 'carn', big: true },
 };
 export const SMART = ['human', 'elf', 'dwarf', 'orc'];
@@ -27,7 +24,7 @@ export function isEnemy(a, b) {
   const r1 = a.race, r2 = b.race;
   const R = RACES[r1];
   if (R.diet === 'carn') return true;                          // 狼/龙捕食一切
-  if (R.diet === 'omn' && (r2 === 'sheep' || r2 === 'cow' || r2 === 'rabbit')) return a.hunger < 62; // 饿时狩猎
+  if (R.diet === 'omn' && (r2 === 'sheep' || r2 === 'cow')) return a.hunger < 62; // 饿时狩猎
   if (R.war && R.war.includes(r2)) return true;                // 种族战争
   return false;
 }

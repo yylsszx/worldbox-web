@@ -43,10 +43,7 @@ const GROUPS = [
     { id: 'sheep', ico: '🐑', name: '羊', desc: '放置羊群' },
     { id: 'cow', ico: '🐄', name: '牛', desc: '放置牛群' },
     { id: 'wolf', ico: '🐺', name: '狼', desc: '放置狼群（捕食者）' },
-    { id: 'rabbit', ico: '🐇', name: '兔', desc: '放置兔子 — 繁殖快的小猎物' },
-    { id: 'fox', ico: '🦊', name: '狐狸', desc: '放置狐狸 — 灵活的中型捕食者' },
     { id: 'bear', ico: '🐻', name: '熊', desc: '放置熊 — 强壮的大掠食者' },
-    { id: 'elephant', ico: '🐘', name: '象', desc: '放置象 — 温和的巨型草食兽' },
     { id: 'dragon', ico: '🐉', name: '巨龙', desc: '放置巨龙（毁灭者）' },
   ]},
   { title: '灾害', tools: [
@@ -317,7 +314,7 @@ export function selectEntity(sel) {
     if (sel.infection > 0) html += '<div class="ip-row"><span>瘟疫</span><b style="color:#8fe05a">已感染</b></div>';
     if (sel.village != null) {
       const v = S.villages.find(vv => vv.id === sel.village);
-      if (v) html += '<div class="ip-row"><span>村庄</span><b>' + RACES[v.race].name + (STAGES[v.stage] || STAGES[0]).name + '</b></div>';
+      if (v) html += '<div class="ip-row"><span>村庄</span><b>' + (v.name || RACES[v.race].name) + ' · ' + (STAGES[v.stage] || STAGES[0]).name + '</b></div>';
     }
   } else if (sel.hall !== undefined) {
     const v = S.villages.find(vv => vv.buildings.includes(sel));

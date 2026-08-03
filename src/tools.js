@@ -27,7 +27,7 @@ export function brushAt(wx, wy, tool) {
       spawnCreature(tool, wx + rnd(-S.brush, S.brush), wy + rnd(-S.brush, S.brush));
       break;
     }
-    case 'sheep': case 'cow': case 'wolf': case 'rabbit': case 'fox': case 'bear': case 'elephant': {
+    case 'sheep': case 'cow': case 'wolf': case 'bear': {
       const gap = cd[tool] || 0;
       if (now - gap < 150) break; cd[tool] = now;
       for (let i = 0; i < 2; i++) spawnCreature(tool, wx + rnd(-S.brush, S.brush), wy + rnd(-S.brush, S.brush));
