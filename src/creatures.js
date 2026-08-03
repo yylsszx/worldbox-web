@@ -123,6 +123,12 @@ function isOvercrowded(e) {
 
 function decide(e) {
   const R = RACES[e.race];
+  // 灾害威胁：附近的天灾一律逃离（龙卷风/火山/陨石）
+  for (const o of S.entities) {
+    if (o.dead || (o.type !== 'tornado' && o.type !== 'volcano' && o.type !== 'meteor')) continue;
+    const dx = o.x - e.x, dy = o.y - e.y;
+    if (dx * dx + dy * dy < 49) { e.state = 'flee'; e.target = o; return; }
+  }
   // 威胁处理：弱小的逃跑，能打的进攻
   const threat = nearestThreat(e, 8);
   if (threat) {
