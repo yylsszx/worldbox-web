@@ -308,8 +308,10 @@ export function selectEntity(sel) {
     const R = RACES[sel.race];
     html = '<div class="ip-name">' + R.name + (sel.sex === 'f' ? ' ♀' : ' ♂') + '</div>';
     html += '<div class="ip-row"><span>状态</span><b>' + (STATE_NAMES[sel.state] || sel.state) + '</b></div>';
-    html += '<div class="ip-row"><span>生命</span><b>' + Math.max(0, Math.round(sel.hp)) + '/' + sel.maxHp + '</b></div>';
-    html += '<div class="ip-row"><span>饥饿</span><b>' + Math.round(sel.hunger) + '</b></div>';
+    const hpPct = clamp(sel.hp / sel.maxHp * 100, 0, 100);
+    const huPct = clamp(sel.hunger, 0, 100);
+    html += '<div class="ip-row"><span>生命</span><div class="ip-bar"><div class="ip-fill hp" style="width:' + hpPct + '%"></div></div><b>' + Math.round(sel.hp) + '</b></div>';
+    html += '<div class="ip-row"><span>饥饿</span><div class="ip-bar"><div class="ip-fill hu" style="width:' + huPct + '%"></div></div><b>' + Math.round(sel.hunger) + '</b></div>';
     html += '<div class="ip-row"><span>年龄</span><b>' + (sel.age < 0 ? '幼体' : Math.round(sel.age) + '岁') + '</b></div>';
     if (sel.infection > 0) html += '<div class="ip-row"><span>瘟疫</span><b style="color:#8fe05a">已感染</b></div>';
     if (sel.village != null) {
