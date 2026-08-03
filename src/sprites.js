@@ -110,95 +110,94 @@ const orcF = canvasOf([
 ], { G: OR.color, S: OR.skin, E: '#111111', W: '#eeeeee', L: '#4a4a4a' });
 
 const sheep = canvasOf([
-  '..wwww..',
-  '.wwwwww.',
-  '.wwwwww.',
-  '..SSSS..',
-  '..EEEE..',
-  '.wwwwww.',
-  '..LLLL..',
-  '..LLLL..',
+  '.wwwwww...',
+  'wwwwwwww..',
+  'wwwwwwww..',
+  'wSSwwwwww.',
+  'wESwwwww..',
+  '.LL.LL....',
+  '.LL.LL....',
+  '..........',
 ], { w: '#f2f0e8', S: '#3a3a3a', E: '#222222', L: '#999999' });
 
 const cow = canvasOf([
-  '.OO..OO.',
-  '..SSSS..',
-  '..SSSS..',
-  '..EESE..',
-  '.BBBBBB.',
-  '.BBBBBB.',
-  '..LLLL..',
-  '..LLLL..',
-], { O: '#e8d9b8', S: '#f0e8d8', E: '#222222', B: CR.color, L: '#5a4a3a' });
+  '.OO.......',
+  '.OO.......',
+  'FFFFFFFF..',
+  'FEFFFFFF..',
+  'BBBBBBBB..',
+  '.LL.LL....',
+  '.LL.LL....',
+  '..........',
+], { O: '#e8d9b8', F: '#f0e8d8', E: '#222222', B: CR.color, L: '#5a4a3a' });
 
 const wolf = canvasOf([
-  '.d..d...',
-  '.dd.dd..',
-  '..SSSS..',
-  '..EESE..',
-  '.GGGGGG.',
-  '.GGGGGG.',
-  '..LLLL..',
-  'd.......',
+  '.dd.dd....',
+  '.dd.dd....',
+  'SSSSSS....',
+  'ESSSSS....',
+  'GGGGGGGGdd',
+  'GGGGGGGGdd',
+  '.LL.LL....',
+  '.LL.LL....',
 ], { d: '#3a3a44', S: WR.skin, E: '#111111', G: WR.color, L: '#444444' });
 
 const rabbit = canvasOf([
-  '..e..e..',
-  '..e..e..',
-  '..SSSS..',
-  '..SSSS..',
-  '..EESE..',
-  '.RRRRRR.',
-  '.RR.RR..',
-  '........',
+  'ee........',
+  'ee........',
+  'SSSSSS....',
+  'ESSSS.....',
+  '.RRRRRR...',
+  '.RR.RR....',
+  '..........',
+  '..........',
 ], { e: RR.skin, S: RR.skin, E: '#2a2a2a', R: RR.color });
 
 const fox = canvasOf([
-  '..d..d..',
-  '.dd.dd..',
-  '..SSSS..',
-  '..EESE..',
-  '.GGGGGG.',
-  '.GGGGGG.',
-  '.GG.GG..',
-  '........',
-], { d: '#3a2a1a', S: FR.skin, E: '#1a1a1a', G: FR.color });
+  '.dd.......',
+  '.dd.......',
+  'SSSSSS....',
+  'ESSSS.....',
+  'GGGGGGGGdd',
+  'GGGGGGGGdd',
+  '.LL.LL....',
+  '.LL.LL....',
+], { d: '#3a2a1a', S: FR.skin, E: '#1a1a1a', G: FR.color, L: '#6a4a2a' });
 
 const bear = canvasOf([
-  '.dd..dd.',
-  '.dSSSSd.',
-  '..SSSS..',
-  '..EESE..',
-  '.BBBBBB.',
-  '.BBBBBB.',
-  '.BB.BB..',
-  '........',
-], { d: '#3a2a1a', S: BB.skin, E: '#1a1a1a', B: BB.color });
+  '.dd..dd...',
+  '.dd..dd...',
+  'SSSSSSSS..',
+  'ESSSSSS...',
+  'BBBBBBBBB.',
+  'BBBBBBBBB.',
+  '.LL.LL....',
+  '.LL.LL....',
+], { d: '#3a2a1a', S: BB.skin, E: '#1a1a1a', B: BB.color, L: '#3a2a1a' });
 
 const elephant = canvasOf([
-  '..SSSS..',
-  '.SSSSSS.',
-  '..EESS..',
-  '.GGGGGG.',
-  '.GGGGGG.',
-  '.GGGGGG.',
-  '..GGGG..',
-  '..TT....',
-], { S: EP.skin, E: '#2a2a2a', G: EP.color, T: '#e8ddc8' });
+  'TT........',
+  'TT........',
+  'SSSSSS....',
+  'ESSSS.....',
+  'GGGGGGGGG.',
+  'GGGGGGGGG.',
+  '.LL.LL....',
+  '.LL.LL....',
+], { T: '#e8ddc8', S: EP.skin, E: '#2a2a2a', G: EP.color, L: '#5a5146' });
 
 const dragon = canvasOf([
-  '..w.........',
-  '....ww......',
-  '..SSSS......',
-  '..EESS......',
-  '.bbbbbbbb...',
-  '.bbbbbbbb...',
-  '..bb..bb....',
-  '..bb..bb....',
-  '..dd..dd....',
-  '..dd........',
-  '..dd........',
-], { w: '#d8d8d8', S: BR.skin, E: '#ffffff', b: BR.color, d: '#5a1010' });
+  '..d.d...........',
+  '.dSdS...........',
+  '.ESSS...........',
+  '...SS...........',
+  '..ww....ww......',
+  '.wwww..wwww.....',
+  '.bbbbbbbbbbbb...',
+  '.bbbbbbbbbbbb...',
+  '.bb.bb.bb.bb....',
+  '.LL.LL.LL.LL....',
+], { d: '#5a1010', S: BR.skin, E: '#ffffff', w: '#d8d8d8', b: BR.color, L: '#7a1a1a' });
 
 export const SPRITES = {
   human: { m: humanM, f: humanF },
