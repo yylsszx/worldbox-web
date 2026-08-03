@@ -5,6 +5,22 @@ import { RACES } from './races.js';
 import { logEvent } from './log.js';
 import { saveGame, loadGame } from './save.js';
 import { genWorld } from './world.js';
+import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES } from './sprites.js';
+
+// 工具栏像素图标（生物复用游戏内 sprite，其余用 ICONS）
+function makeToolIcon(id) {
+  const c = document.createElement('canvas');
+  c.className = 't-ico'; c.width = 20; c.height = 20;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  let src = null;
+  if (SPRITES[id]) src = SPRITES[id].m;
+  else if (id === 'volcano') src = VOLCANO;
+  else if (id === 'fire') src = FIRE_SPRITES[0];
+  else src = ICONS[id];
+  if (src) g.drawImage(src, 0, 0, 20, 20);
+  return c;
+}
 
 const GROUPS = [
   { title: '地形', tools: [
@@ -54,8 +70,10 @@ export function buildToolbar() {
     for (const tool of g.tools) {
       const b = document.createElement('button');
       b.className = 'tool'; b.dataset.tool = tool.id;
-      b.innerHTML = '<span class="t-ico">' + tool.ico + '</span><span>' + tool.name + '</span>';
       b.title = tool.desc;
+      b.appendChild(makeToolIcon(tool.id));
+      const nm = document.createElement('span'); nm.textContent = tool.name;
+      b.appendChild(nm);
       b.addEventListener('click', () => selectTool(tool.id));
       if (tool.id === S.tool) b.classList.add('active');
       btns.appendChild(b);
@@ -71,7 +89,9 @@ export function buildToolbar() {
   for (const [id, ico, name, title] of SAVE_T) {
     const b = document.createElement('button');
     b.className = 'tool'; b.dataset.tool = id; b.title = title;
-    b.innerHTML = '<span class="t-ico">' + ico + '</span><span>' + name + '</span>';
+    b.appendChild(makeToolIcon(id));
+    const nm2 = document.createElement('span'); nm2.textContent = name;
+    b.appendChild(nm2);
     saveBtns.appendChild(b);
   }
   saveGd.appendChild(saveT); saveGd.appendChild(saveBtns);
@@ -85,6 +105,60 @@ export function buildToolbar() {
       if (id === 'load') loadGame();
       if (id === 'new') openNewMapModal();
     });
+  });
+  // 单行工具栏：一行放不下的分组收进「更多」浮层，窗口变化时重新排布
+  document.getElementById('more-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    document.getElementById('more-panel').classList.toggle('hidden');
+  });
+  document.addEventListener('click', e => {
+    const panel = document.getElementById('more-panel');
+    if (!panel.classList.contains('hidden') && !panel.contains(e.target) && e.target.id !== 'more-btn') {
+      panel.classList.add('hidden');
+    }
+  });
+  new ResizeObserver(layoutToolbar).observe(document.getElementById('toolbar'));
+  layoutToolbar();
+}
+// 单行排布：按顺序累计分组宽度，装不下的隐藏并纳入「更多」列表
+function layoutToolbar() {
+  const tg = document.getElementById('tool-groups');
+  const moreBtn = document.getElementById('more-btn');
+  const groups = Array.from(tg.children);
+  if (!groups.length) return;
+  for (const g of groups) g.style.display = ''; // 先全部显示以测量真实宽度
+  const moreW = moreBtn.offsetWidth + 10;
+  let used = 0, firstHidden = -1;
+  for (let i = 0; i < groups.length; i++) {
+    const w = groups[i].offsetWidth;
+    if (firstHidden < 0 && used + w + moreW <= tg.clientWidth) { used += w + 6; }
+    else { if (firstHidden < 0) firstHidden = i; groups[i].style.display = 'none'; }
+  }
+  moreBtn.classList.toggle('hidden', firstHidden < 0);
+  buildMorePanel(groups, firstHidden);
+}
+function closeMorePanel() { document.getElementById('more-panel').classList.add('hidden'); }
+function buildMorePanel(groups, firstHidden) {
+  const panel = document.getElementById('more-panel');
+  panel.innerHTML = '';
+  if (firstHidden < 0) return;
+  for (let i = firstHidden; i < groups.length; i++) {
+    const clone = groups[i].cloneNode(true);
+    clone.style.display = ''; // 主工具栏里被隐藏的分组带 inline display:none，需清除
+    panel.appendChild(clone);
+  }
+  panel.querySelectorAll('.tool').forEach(b => {
+    const id = b.dataset.tool;
+    if (['save', 'load', 'new'].includes(id)) {
+      b.addEventListener('click', () => {
+        if (id === 'save') saveGame();
+        if (id === 'load') loadGame();
+        if (id === 'new') openNewMapModal();
+        closeMorePanel();
+      });
+    } else {
+      b.addEventListener('click', () => { selectTool(id); closeMorePanel(); });
+    }
   });
 }
 export function selectTool(id) {
