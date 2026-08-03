@@ -70,18 +70,12 @@ window.addEventListener('mouseup', onUp);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('wheel', e => {
   e.preventDefault();
-  // Chrome 等浏览器在按住 Shift 滚轮时把滚动量放到 deltaX（横向），
-  // deltaY 为 0，若只用 deltaY 判断会导致缩放方向永远相同（只能放大）。
+  // 滚轮默认缩放视角（Chrome 下 Shift 滚轮会把量放到 deltaX，需兼容）；
+  // 画笔大小改用右下角滑块调节
   const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-  if (e.shiftKey) {
-    const c = S.cam;
-    const f = dy > 0 ? 0.88 : 1.14;
-    c.zoom = clamp(c.zoom * f, 0.6, 14);
-  } else {
-    S.brush = clamp(S.brush + (dy > 0 ? -1 : 1), 1, 50);
-    document.getElementById('brush-size').textContent = S.brush;
-    document.getElementById('brush-range').value = S.brush;
-  }
+  const c = S.cam;
+  const f = dy > 0 ? 0.88 : 1.14;
+  c.zoom = clamp(c.zoom * f, 0.6, 14);
 }, { passive: false });
 cv.addEventListener('mouseleave', () => { input.mouse.in = false; });
 window.addEventListener('keydown', e => {
