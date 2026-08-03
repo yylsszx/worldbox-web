@@ -30,3 +30,15 @@ export const input = {
   drawing: false, erasing: false, panning: false, panBySpace: false,
   spaceDown: false, lastPan: null, lastBrush: 0,
 };
+
+// 缩放范围（随画布与世界尺寸动态变化）：
+//   下限 = 全地图可见且四周各留 10px 间距
+//   上限 = 放大到约 20×20 瓦片颗粒度（视野高约 20 瓦片）
+// 画布物理尺寸用 clientWidth × devicePixelRatio 计算，避免依赖 resize() 时机
+export function zoomLimits() {
+  const dpr = window.devicePixelRatio || 1;
+  const pw = cv.clientWidth * dpr || cv.width, ph = cv.clientHeight * dpr || cv.height;
+  const min = Math.max(0.08, Math.min((pw - 20 * dpr) / S.w, (ph - 20 * dpr) / S.h));
+  const max = Math.max(min * 1.05, Math.min(pw, ph) / 20);
+  return { min, max };
+}

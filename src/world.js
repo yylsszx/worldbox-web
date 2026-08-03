@@ -1,5 +1,5 @@
 import { W, H, SIZES, setWorldSize, T_DEEP, T_WATER, T_SAND, T_GRASS, T_FOREST, T_STONE, T_SNOW, T_LAVA } from './constants.js';
-import { S, off } from './state.js';
+import { S, off, zoomLimits } from './state.js';
 import { fbm, clamp } from './utils.js';
 import { buildTileData } from './tiles.js';
 import { toast } from './notify.js';
@@ -91,7 +91,7 @@ export function genWorld(seed, template, size) {
   S.fires = new Map(); S.volcanoes = []; S.rains = [];
   S.particles = []; S.lfx = []; S.time = 0;
   S.nextId = 1; S.nextVillage = 1;
-  S.cam.x = W / 2; S.cam.y = H / 2; S.cam.zoom = Math.min(innerWidth, innerHeight) / Math.max(W, H);
+  S.cam.x = W / 2; S.cam.y = H / 2; S.cam.zoom = zoomLimits().min; // 初始即全图，四周留 10px
   buildTileData();
   toast('新世界已生成（' + W + '×' + H + '，' + tp.name + '，种子 ' + S.seed + '）');
   return S.seed;

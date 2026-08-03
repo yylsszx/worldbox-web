@@ -1,4 +1,4 @@
-import { S, cv, input } from './state.js';
+import { S, cv, input, zoomLimits } from './state.js';
 import { clamp, dist2 } from './utils.js';
 import { brushAt } from './tools.js';
 import { togglePause, setSpeed, selectEntity } from './ui.js';
@@ -75,7 +75,8 @@ cv.addEventListener('wheel', e => {
   const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
   const c = S.cam;
   const f = dy > 0 ? 0.88 : 1.14;
-  c.zoom = clamp(c.zoom * f, 0.6, 14);
+  const { min, max } = zoomLimits();
+  c.zoom = clamp(c.zoom * f, min, max);
 }, { passive: false });
 cv.addEventListener('mouseleave', () => { input.mouse.in = false; });
 window.addEventListener('keydown', e => {
