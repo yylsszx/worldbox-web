@@ -98,12 +98,17 @@
     </div>
   </main>
 
-  <!-- 底部工具栏：模块 tab 行，点某模块在上方展开其工具 -->
+  <!-- 底部工具栏：默认铺开全部工具，某模块放不下时该模块内显示 ⋯ 更多 -->
   <nav id="toolbar">
-    <div id="tool-tabs"></div>
-    <button id="more-btn" class="hidden" title="更多模块">⋯</button>
+    <div id="tool-groups"></div>
   </nav>
   <div id="tool-panel" class="hidden"></div>
+  <div id="perf-panel">
+    <div class="pf-row"><span>帧率</span><b id="pf-fps">–</b></div>
+    <div class="pf-row"><span>实体</span><b id="pf-entities">–</b></div>
+    <div class="pf-row"><span>粒子</span><b id="pf-particles">–</b></div>
+    <div class="pf-row"><span>火焰</span><b id="pf-fires">–</b></div>
+  </div>
 
   <!-- 底栏 -->
   <footer id="bottombar">

@@ -21,9 +21,15 @@ TOOL_GROUP = dict(
     save='存档', load='存档', new='存档',
 )
 def click_tool(page, id):
+    # 主工具栏可见则直接点；否则展开所属模块的 ⋯ 再点面板里的工具
+    vis = page.evaluate("""(id) => [...document.querySelectorAll('#tool-groups [data-tool="'+id+'"]')]
+        .some(b => b.offsetParent !== null)""", id)
+    if vis:
+        page.click('#tool-groups [data-tool="%s"]' % id)
+        return
     grp = TOOL_GROUP[id]
-    page.click('#tool-tabs .tool-tab:text-is("%s")' % grp)
-    page.wait_for_timeout(100)
+    page.click('#tool-groups .group:has(.gtitle:text-is("%s")) .group-more' % grp)
+    page.wait_for_timeout(120)
     page.click('#tool-panel [data-tool="%s"]' % id)
 
 def check(name, cond, detail=""):

@@ -11,6 +11,7 @@ import { buildToolbar, initBrushUI, initNewMapUI, initTopBarUI, initPediaUI, set
 import { genWorld } from './world.js';
 import { initAudio } from './audio.js';
 import { initLogUI } from './log.js';
+import { initPerfUI } from './perf.js';
 import './input.js';
 
 function tick(dt) {
@@ -66,6 +67,7 @@ initAudio();
 initLogUI();
 initTopBarUI();
 initPediaUI();
+initPerfUI();
 requestAnimationFrame(loop);
 setInterval(updateStats, 300);
 // 调试/自动化验证钩子

@@ -44,7 +44,7 @@ body {
   box-shadow: inset 0 2px 6px rgba(60,35,5,.4), 0 0 6px #d8a44a88; }
 #btn-pause.active { background: #a06218; border-color: #7a4a10; }
 
-/* ---------- 底部工具栏：模块 tab 行，点某模块在上方展开其工具 ---------- */
+/* ---------- 底部工具栏：默认铺开全部工具，模块放不下时组内 ⋯ 更多 ---------- */
 #toolbar {
   position: relative;
   display: flex; align-items: stretch; gap: 6px;
@@ -56,28 +56,21 @@ body {
 #toolbar::-webkit-scrollbar-track { background: #9a743f; border-radius: 3px; }
 #toolbar::-webkit-scrollbar-thumb { background: #6f4f2c; border-radius: 3px; }
 #toolbar::-webkit-scrollbar-thumb:hover { background: #5a3e20; }
-#tool-tabs {
-  display: flex; align-items: center; gap: 8px;
+#tool-groups {
+  display: flex; align-items: stretch; gap: 6px;
   flex: 1 1 auto; min-width: 0; overflow: hidden;
 }
-.tool-tab {
-  flex-shrink: 0; min-width: 96px; height: 60px; padding: 0 16px;
-  background: url(assets/ui/wood.svg), #e0c293; color: #3a2612; border: 1px solid #8a6638;
-  border-radius: 9px; font-size: 15px; font-weight: bold; cursor: pointer;
-  box-shadow: inset 0 1px 0 #f8e6c0, 0 1px 2px rgba(60,35,10,.35);
-}
-.tool-tab:hover { filter: brightness(1.06); }
-.tool-tab.active { background: #c8872f; border-color: #a06a18; color: #fff;
-  box-shadow: inset 0 0 0 2px #f2dcac88, 0 0 8px #d8a44a88; }
-#more-btn {
-  flex-shrink: 0; align-self: center;
-  min-width: 40px; height: 54px; padding: 0 10px;
+/* 模块放不下时，组内工具收起、只留 ⋯ 更多按钮 */
+.group-more {
+  display: none; flex-shrink: 0; align-self: center;
+  min-width: 40px; height: 54px; padding: 0 8px;
   background: url(assets/ui/wood.svg), #e0c293; color: #3a2612; border: 1px solid #8a6638;
   border-radius: 7px; font-size: 18px; cursor: pointer;
   box-shadow: inset 0 1px 0 #f8e6c0, 0 1px 2px rgba(60,35,10,.3);
 }
-#more-btn:hover { filter: brightness(1.06); }
-#more-btn.hidden { display: none; }
+.group-more:hover { filter: brightness(1.06); }
+.group.collapsed .gbtns .tool { display: none; }
+.group.collapsed .group-more { display: block; }
 #tool-panel {
   position: fixed; right: 10px; bottom: 111px; z-index: 40;
   display: flex; flex-wrap: wrap; gap: 8px;
@@ -161,6 +154,18 @@ body {
   box-shadow: inset 0 1px 0 #f4ddb2, 0 3px 8px #0008;
 }
 #pause-tag.hidden { display: none; }
+
+/* ---------- 顶部悬浮实时看板 ---------- */
+#perf-panel {
+  position: fixed; top: 52px; right: 12px; z-index: 30;
+  width: 118px; border: 2px solid #6f4f2c; border-radius: 8px;
+  background: url(assets/ui/wood.svg), #c99a5e;
+  padding: 6px 10px; font-size: 11px; color: #3a2612;
+  box-shadow: inset 0 1px 0 #f4ddb2, inset 0 0 12px rgba(70,45,15,.4), 0 3px 10px #0008;
+}
+#perf-panel .pf-row { display: flex; justify-content: space-between; margin: 2px 0; }
+#perf-panel .pf-row b { color: #2f1e0c; font-weight: bold; }
+
 #event-log {
   position: absolute; left: 12px; top: 12px; z-index: 6;
   width: 268px; border: 2px solid #6f4f2c; border-radius: 8px;
