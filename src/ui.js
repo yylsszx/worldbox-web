@@ -64,106 +64,112 @@ const GROUPS = [
   ]},
 ];
 
+// 存档作为独立模块（含存档按钮），与工具模块一起显示为 tab
+const SAVE_GROUP = { title: '存档', tools: [
+  { id: 'save', name: '保存', desc: '保存到浏览器' },
+  { id: 'load', name: '读取', desc: '读取存档' },
+  { id: 'new', name: '新世界', desc: '重新生成世界' },
+]};
+const ALL_GROUPS = [...GROUPS, SAVE_GROUP];
+let activeGroup = GROUPS[0];
+
 export function buildToolbar() {
-  const host = document.getElementById('tool-groups');
-  host.innerHTML = '';
-  for (const g of GROUPS) {
-    const gd = document.createElement('div'); gd.className = 'group';
-    const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = g.title;
-    const btns = document.createElement('div'); btns.className = 'gbtns';
-    for (const tool of g.tools) {
-      const b = document.createElement('button');
-      b.className = 'tool'; b.dataset.tool = tool.id;
-      b.title = tool.desc;
-      b.appendChild(makeToolIcon(tool.id));
-      const nm = document.createElement('span'); nm.textContent = tool.name;
-      b.appendChild(nm);
-      b.addEventListener('click', () => selectTool(tool.id));
-      if (tool.id === S.tool) b.classList.add('active');
-      btns.appendChild(b);
-    }
-    gd.appendChild(t); gd.appendChild(btns);
-    host.appendChild(gd);
+  // 底部一行 = 模块 tab（地形/生物/灾害/神术/存档）
+  const tabs = document.getElementById('tool-tabs');
+  tabs.innerHTML = '';
+  for (const g of ALL_GROUPS) {
+    const tb = document.createElement('button');
+    tb.className = 'tool-tab'; tb.textContent = g.title;
+    tb.addEventListener('click', () => openGroup(g));
+    tabs.appendChild(tb);
   }
-  // 存档组：与工具组一起放进 #tool-groups，窄屏时统一换行排布
-  const saveGd = document.createElement('div'); saveGd.className = 'group';
-  const saveT = document.createElement('div'); saveT.className = 'gtitle'; saveT.textContent = '存档';
-  const saveBtns = document.createElement('div'); saveBtns.className = 'gbtns';
-  const SAVE_T = [['save', '💾', '保存', '保存到浏览器'], ['load', '📂', '读取', '读取存档'], ['new', '🗺️', '新世界', '重新生成世界']];
-  for (const [id, ico, name, title] of SAVE_T) {
-    const b = document.createElement('button');
-    b.className = 'tool'; b.dataset.tool = id; b.title = title;
-    b.appendChild(makeToolIcon(id));
-    const nm2 = document.createElement('span'); nm2.textContent = name;
-    b.appendChild(nm2);
-    saveBtns.appendChild(b);
-  }
-  saveGd.appendChild(saveT); saveGd.appendChild(saveBtns);
-  host.appendChild(saveGd);
-  // 存档按钮
-  document.querySelectorAll('.tool[data-tool]').forEach(b => {
-    const id = b.dataset.tool;
-    if (!['save', 'load', 'new'].includes(id)) return;
-    b.addEventListener('click', () => {
-      if (id === 'save') saveGame();
-      if (id === 'load') loadGame();
-      if (id === 'new') openNewMapModal();
-    });
-  });
-  // 单行工具栏：一行放不下的分组收进「更多」浮层，窗口变化时重新排布
+  // 更多按钮：仅在 tab 一行放不下时显示被折叠的模块
   document.getElementById('more-btn').addEventListener('click', e => {
     e.stopPropagation();
-    document.getElementById('more-panel').classList.toggle('hidden');
+    const panel = document.getElementById('tool-panel');
+    if (panel.classList.contains('hidden')) showHiddenTabs();
+    else panel.classList.add('hidden');
   });
   document.addEventListener('click', e => {
-    const panel = document.getElementById('more-panel');
-    if (!panel.classList.contains('hidden') && !panel.contains(e.target) && e.target.id !== 'more-btn') {
+    const panel = document.getElementById('tool-panel');
+    if (!panel.classList.contains('hidden') && !panel.contains(e.target) &&
+        !e.target.closest('.tool-tab') && e.target.id !== 'more-btn') {
       panel.classList.add('hidden');
     }
   });
   new ResizeObserver(layoutToolbar).observe(document.getElementById('toolbar'));
   layoutToolbar();
+  openGroup(GROUPS[0]); // 默认展开地形工具
 }
-// 单行排布：按顺序累计分组宽度，装不下的隐藏并纳入「更多」列表
-function layoutToolbar() {
-  const tg = document.getElementById('tool-groups');
-  const moreBtn = document.getElementById('more-btn');
-  const groups = Array.from(tg.children);
-  if (!groups.length) return;
-  for (const g of groups) g.style.display = ''; // 先全部显示以测量真实宽度
-  const moreW = moreBtn.offsetWidth + 10;
-  let used = 0, firstHidden = -1;
-  for (let i = 0; i < groups.length; i++) {
-    const w = groups[i].offsetWidth;
-    if (firstHidden < 0 && used + w + moreW <= tg.clientWidth) { used += w + 6; }
-    else { if (firstHidden < 0) firstHidden = i; groups[i].style.display = 'none'; }
-  }
-  moreBtn.classList.toggle('hidden', firstHidden < 0);
-  buildMorePanel(groups, firstHidden);
-}
-function closeMorePanel() { document.getElementById('more-panel').classList.add('hidden'); }
-function buildMorePanel(groups, firstHidden) {
-  const panel = document.getElementById('more-panel');
+// 点击某模块：在上方浮层展开该模块的全部工具
+function openGroup(g) {
+  activeGroup = g;
+  const panel = document.getElementById('tool-panel');
   panel.innerHTML = '';
-  if (firstHidden < 0) return;
-  for (let i = firstHidden; i < groups.length; i++) {
-    const clone = groups[i].cloneNode(true);
-    clone.style.display = ''; // 主工具栏里被隐藏的分组带 inline display:none，需清除
-    panel.appendChild(clone);
-  }
-  panel.querySelectorAll('.tool').forEach(b => {
-    const id = b.dataset.tool;
-    if (['save', 'load', 'new'].includes(id)) {
+  const gd = document.createElement('div'); gd.className = 'group';
+  const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = g.title;
+  const btns = document.createElement('div'); btns.className = 'gbtns';
+  for (const tool of g.tools) {
+    const b = document.createElement('button');
+    b.className = 'tool'; b.dataset.tool = tool.id; b.title = tool.desc || '';
+    b.appendChild(makeToolIcon(tool.id));
+    const nm = document.createElement('span'); nm.textContent = tool.name;
+    b.appendChild(nm);
+    if (['save', 'load', 'new'].includes(tool.id)) {
       b.addEventListener('click', () => {
-        if (id === 'save') saveGame();
-        if (id === 'load') loadGame();
-        if (id === 'new') openNewMapModal();
-        closeMorePanel();
+        if (tool.id === 'save') saveGame();
+        if (tool.id === 'load') loadGame();
+        if (tool.id === 'new') openNewMapModal();
       });
     } else {
-      b.addEventListener('click', () => { selectTool(id); closeMorePanel(); });
+      b.addEventListener('click', () => selectTool(tool.id));
+      if (tool.id === S.tool) b.classList.add('active');
     }
-  });
+    btns.appendChild(b);
+  }
+  gd.appendChild(t); gd.appendChild(btns);
+  panel.appendChild(gd);
+  document.querySelectorAll('#tool-tabs .tool-tab').forEach(tb => tb.classList.toggle('active', tb.textContent === g.title));
+  panel.classList.remove('hidden');
+}
+// 模块 tab 单行排布：装不下的隐藏，由「更多」列出
+function layoutToolbar() {
+  const tabs = document.getElementById('tool-tabs');
+  const moreBtn = document.getElementById('more-btn');
+  const els = Array.from(tabs.children);
+  if (!els.length) return;
+  for (const el of els) el.style.display = ''; // 先全部显示测量
+  const moreW = moreBtn.offsetWidth + 10;
+  let used = 0, firstHidden = -1;
+  for (let i = 0; i < els.length; i++) {
+    const w = els[i].offsetWidth;
+    if (firstHidden < 0 && used + w + moreW <= tabs.clientWidth) { used += w + 6; }
+    else { if (firstHidden < 0) firstHidden = i; els[i].style.display = 'none'; }
+  }
+  moreBtn.classList.toggle('hidden', firstHidden < 0);
+  moreBtn.dataset.firstHidden = firstHidden;
+}
+// 「更多」面板：列出被折叠的模块，点击展开其工具
+function showHiddenTabs() {
+  const firstHidden = +(document.getElementById('more-btn').dataset.firstHidden || -1);
+  const panel = document.getElementById('tool-panel');
+  panel.innerHTML = '';
+  if (firstHidden < 0) { panel.classList.add('hidden'); return; }
+  const gd = document.createElement('div'); gd.className = 'group';
+  const t = document.createElement('div'); t.className = 'gtitle'; t.textContent = '更多模块';
+  const btns = document.createElement('div'); btns.className = 'gbtns';
+  for (let i = firstHidden; i < ALL_GROUPS.length; i++) {
+    const g = ALL_GROUPS[i];
+    const b = document.createElement('button');
+    b.className = 'tool'; b.dataset.tool = 'tab:' + i; b.title = g.title;
+    const nm = document.createElement('span'); nm.textContent = g.title;
+    b.appendChild(nm);
+    b.addEventListener('click', () => openGroup(g));
+    btns.appendChild(b);
+  }
+  gd.appendChild(t); gd.appendChild(btns);
+  panel.appendChild(gd);
+  panel.classList.remove('hidden');
 }
 export function selectTool(id) {
   S.tool = id;

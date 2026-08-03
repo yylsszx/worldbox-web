@@ -19,16 +19,20 @@ def check(name, cond, detail=""):
     results.append((name, bool(cond)))
     print(("PASS" if cond else "FAIL") + "  " + name + (("  — " + str(detail)) if detail else ""))
 
-# 单行工具栏：被折叠进「更多」面板的工具先开面板再点
+# 模块 tab 工具栏：工具经「模块 tab → 上方面板」选择
+TOOL_GROUP = dict(
+    grass='地形', forest='地形', water='地形', deep='地形', sand='地形', stone='地形', snow='地形', lava='地形', dirt='地形',
+    human='生物', elf='生物', dwarf='生物', orc='生物', sheep='生物', cow='生物', wolf='生物',
+    rabbit='生物', fox='生物', bear='生物', elephant='生物', dragon='生物',
+    meteor='灾害', lightning='灾害', tornado='灾害', earthquake='灾害', volcano='灾害', virus='灾害', fire='灾害', rain='灾害',
+    heal='神术', erase='神术',
+    save='存档', load='存档', new='存档',
+)
 def click_tool(page, id):
-    vis = page.evaluate("""(id) => [...document.querySelectorAll('#tool-groups [data-tool="'+id+'"]')]
-        .some(b => b.offsetParent !== null)""", id)
-    if vis:
-        page.click('button[data-tool="%s"]' % id)
-    else:
-        if page.evaluate("() => document.querySelector('#more-panel').classList.contains('hidden')"):
-            page.click('#more-btn'); page.wait_for_timeout(120)
-        page.click('#more-panel [data-tool="%s"]' % id)
+    grp = TOOL_GROUP[id]
+    page.click('#tool-tabs .tool-tab:text-is("%s")' % grp)
+    page.wait_for_timeout(100)
+    page.click('#tool-panel [data-tool="%s"]' % id)
 
 with sync_playwright() as p:
     try:

@@ -10,12 +10,20 @@ threading.Thread(target=_httpd.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:%d/index.html" % _httpd.server_address[1]
 errors = []
 
+# 模块 tab 工具栏：工具经「模块 tab → 上方面板」选择
+TOOL_GROUP = dict(
+    grass='地形', forest='地形', water='地形', deep='地形', sand='地形', stone='地形', snow='地形', lava='地形', dirt='地形',
+    human='生物', elf='生物', dwarf='生物', orc='生物', sheep='生物', cow='生物', wolf='生物',
+    rabbit='生物', fox='生物', bear='生物', elephant='生物', dragon='生物',
+    meteor='灾害', lightning='灾害', tornado='灾害', earthquake='灾害', volcano='灾害', virus='灾害', fire='灾害', rain='灾害',
+    heal='神术', erase='神术',
+    save='存档', load='存档', new='存档',
+)
 def click_tool(page, id):
-    # 若主工具栏隐藏了该工具（收进「更多」浮层），先展开浮层再点
-    if page.locator('button[data-tool="%s"]:visible' % id).count() == 0:
-        page.locator('#more-btn:visible').click()
-        page.wait_for_timeout(120)
-    page.click('button[data-tool="%s"]:visible' % id)
+    grp = TOOL_GROUP[id]
+    page.click('#tool-tabs .tool-tab:text-is("%s")' % grp)
+    page.wait_for_timeout(100)
+    page.click('#tool-panel [data-tool="%s"]' % id)
 
 
 
