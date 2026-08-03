@@ -1,7 +1,7 @@
 import { W, H, MAX_ENT, PER_HOUSE, APPLE_GROW, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from './constants.js';
 import { S } from './state.js';
 import { clamp, rnd, dist2, tileAt, inBounds } from './utils.js';
-import { RACES, isEnemy } from './races.js';
+import { RACES, SMART, isEnemy } from './races.js';
 import { joinVillage, finishBuild } from './villages.js';
 import { burst, smoke } from './particles.js';
 import { ignite } from './fires.js';
@@ -121,6 +121,16 @@ function isOvercrowded(e) {
   return v ? v.pop >= v.buildings.length * PER_HOUSE : false;
 }
 
+// 最近的同类（群居判断）
+function nearestKindred(e, r) {
+  let best = null, bd = r * r;
+  for (const o of S.entities) {
+    if (o.dead || o === e || o.type !== 'creature' || o.race !== e.race) continue;
+    const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
+}
 function decide(e) {
   const R = RACES[e.race];
   // 灾害威胁：附近的天灾一律逃离（龙卷风/火山/陨石）
@@ -158,6 +168,13 @@ function decide(e) {
   if (e.age >= e.mature && e.mateCd <= 0 && !e.pregnant && !isOvercrowded(e)) {
     const mate = nearestMate(e, 12);
     if (mate && S.entities.length < MAX_ENT - 4) { e.state = 'mate'; e.target = mate; return; }
+  }
+  // 群居：羊/牛/狼/熊趋向最近的同类（形成群落，不散开太远）
+  if (e.race !== 'dragon' && !SMART.includes(e.race)) {
+    const kindred = nearestKindred(e, 12);
+    if (kindred && dist2(kindred.x, kindred.y, e.x, e.y) > 4) {
+      e.state = 'follow'; e.target = kindred; return;
+    }
   }
   // 游荡
   e.state = 'wander';
@@ -240,6 +257,14 @@ export function tickEntity(e, dt) {
 
   const spd = R.speed * (e.child ? 0.7 : 1);
   switch (e.state) {
+    case 'follow': { // 聚群：跟随最近的同类
+      const o = e.target;
+      if (!o || o.dead || o.race !== e.race) { e.state = 'wander'; break; }
+      const d2v = dist2(o.x, o.y, e.x, e.y);
+      if (d2v < 2) { e.state = 'wander'; break; }
+      moveToward(e, o.x - e.x, o.y - e.y, spd, dt);
+      break;
+    }
     case 'wander': {
       if (Math.random() < 0.18) e.dir += rnd(-1.1, 1.1);
       const t2 = tileAt(e.x, e.y);
