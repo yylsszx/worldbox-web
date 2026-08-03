@@ -60,6 +60,7 @@ export function tickVillages(dt) {
         }
       }
       v.leader = best;
+      if (best) logEvent('👑 ' + RACES[v.race].name + '族的「' + v.name + '」选出首领');
     }
     // 文明阶段推进/回落
     const ns = stageOf(v.pop);
