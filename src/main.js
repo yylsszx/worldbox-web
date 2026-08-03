@@ -12,6 +12,7 @@ import { genWorld } from './world.js';
 import { initAudio } from './audio.js';
 import { initLogUI } from './log.js';
 import { initPerfUI } from './perf.js';
+import { initMinimap } from './minimap.js';
 import './input.js';
 
 function tick(dt) {
@@ -73,6 +74,7 @@ initLogUI();
 initTopBarUI();
 initPediaUI();
 initPerfUI();
+initMinimap();
 requestAnimationFrame(loop);
 setInterval(updateStats, 300);
 // 调试/自动化验证钩子

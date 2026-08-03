@@ -110,6 +110,13 @@ window.addEventListener('keydown', e => {
   if (e.key === '2') setSpeed(2);
   if (e.key === '3') setSpeed(4);
   if (e.key === '4') setSpeed(8);
+  if (e.code === 'KeyF') { // 聚焦：跳转到选中对象 / 首个村庄
+    const t = S.selected || S.villages[0];
+    if (t) {
+      S.cam.x = t.x; S.cam.y = t.y;
+      S.cam.zoom = clamp(Math.max(S.cam.zoom, 4), zoomLimits().min, zoomLimits().max);
+    }
+  }
   if (e.code === 'Space') { e.preventDefault(); input.spaceDown = true; updateCursor(); }
 });
 window.addEventListener('keyup', e => {
