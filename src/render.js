@@ -1,4 +1,4 @@
-import { W, H, T_LAVA } from './constants.js';
+import { W, H, T_LAVA, T_FOREST } from './constants.js';
 import { S, cv, ctx, off, input } from './state.js';
 import { clamp, rnd } from './utils.js';
 import { RACES } from './races.js';
@@ -47,6 +47,19 @@ export function render(rdt, alpha) {
       const a2 = 0.25 + Math.sin(t * 0.013 + x * 7 + y * 3) * 0.2;
       ctx.fillStyle = 'rgba(255,90,20,' + a2.toFixed(2) + ')';
       ctx.beginPath(); ctx.arc(x + 0.3, y + 0.7, 0.18, 0, 6.29); ctx.fill();
+    }
+  }
+
+  // 森林苹果（放大时可见；被摘走的树不显示，等待再生）
+  if (fine) {
+    const ax0 = Math.max(0, cam.x - cw / 2 / z - 1) | 0, ax1 = Math.min(W - 1, cam.x + cw / 2 / z + 1) | 0;
+    const ay0 = Math.max(0, cam.y - ch / 2 / z - 1) | 0, ay1 = Math.min(H - 1, cam.y + ch / 2 / z + 1) | 0;
+    for (let y = ay0; y <= ay1; y++) for (let x = ax0; x <= ax1; x++) {
+      if (S.tiles[y * W + x] !== T_FOREST) continue;
+      if (S.apples.has(x + ',' + y)) continue;
+      ctx.fillStyle = '#e23c2a';
+      ctx.fillRect(x + 0.3, y + 0.35, 0.15, 0.15);
+      ctx.fillRect(x + 0.62, y + 0.58, 0.15, 0.15);
     }
   }
 
@@ -123,10 +136,7 @@ export function render(rdt, alpha) {
     const r = (R.big ? 1.5
       : R.race === 'wolf' ? 0.6
       : R.race === 'sheep' || R.race === 'cow' ? 0.66
-      : R.race === 'rabbit' ? 0.48
-      : R.race === 'fox' ? 0.55
       : R.race === 'bear' ? 0.95
-      : R.race === 'elephant' ? 1.2
       : 0.52) * s;
     if (r * z < 0.5) continue;
     // 脚下阴影（不随浮动动画）
@@ -177,6 +187,17 @@ export function render(rdt, alpha) {
     } else if (s.hall !== undefined) {
       ctx.strokeRect(s.x + 0.5 - 0.5, s.y + 0.62 - 0.7, 1.0, 0.8);
     }
+  }
+
+  // 村庄名（放大视角时显示，字随 zoom 反向缩放保持屏幕大小）
+  if (z > 3.5 && S.villages.length) {
+    ctx.font = (12 / z) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    for (const v of S.villages) {
+      ctx.fillStyle = v.color;
+      ctx.fillText(v.name || '', v.x + 0.5, v.y - 1.5);
+    }
+    ctx.textAlign = 'left';
   }
 
   // 粒子

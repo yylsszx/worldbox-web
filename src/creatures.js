@@ -1,4 +1,4 @@
-import { W, H, MAX_ENT, PER_HOUSE, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from './constants.js';
+import { W, H, MAX_ENT, PER_HOUSE, APPLE_GROW, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from './constants.js';
 import { S } from './state.js';
 import { clamp, rnd, dist2, tileAt, inBounds } from './utils.js';
 import { RACES, isEnemy } from './races.js';
@@ -85,15 +85,23 @@ function nearestMate(e, r) {
   return best;
 }
 function nearestForest(e, r) {
-  // 植物食物源：森林浆果 或 草地野果/草
+  // 植物食物源：优先找有苹果的树，其次森林/草地野果
   let bx = -1, by = -1, bd = r * r;
-  for (let i = 0; i < 26; i++) {
-    const x = clamp(e.x + rnd(-r, r), 0, W - 1), y = clamp(e.y + rnd(-r, r), 0, H - 1);
+  let fx = -1, fy = -1, fd = r * r;
+  for (let i = 0; i < 40; i++) {
+    const x = clamp(Math.round(e.x + rnd(-r, r)), 0, W - 1);
+    const y = clamp(Math.round(e.y + rnd(-r, r)), 0, H - 1);
     const t = S.tiles[y * W + x];
-    if (t !== T_FOREST && t !== T_GRASS) continue;
-    const d = (x - e.x) ** 2 + (y - e.y) ** 2;
-    if (d < bd) { bd = d; bx = x; by = y; }
+    if (t === T_FOREST && !S.apples.has(x + ',' + y)) { // 有苹果的树
+      const d = (x - e.x) ** 2 + (y - e.y) ** 2;
+      if (d < fd) { fd = d; fx = x; fy = y; }
+    }
+    if (t === T_FOREST || t === T_GRASS) {
+      const d = (x - e.x) ** 2 + (y - e.y) ** 2;
+      if (d < bd) { bd = d; bx = x; by = y; }
+    }
   }
+  if (fx >= 0) return { x: fx, y: fy };
   return bx < 0 ? null : { x: bx, y: by };
 }
 function nearestCorpse(e, r) {
@@ -124,12 +132,12 @@ function decide(e) {
     }
     e.state = 'attack'; e.target = threat; return;
   }
-  // 狩猎/觅食
-  if (e.hunger < 45) {
+  // 狩猎/觅食（阈值较高，生物会主动出去找苹果/野果/猎物，不会原地饿死）
+  if (e.hunger < 70) {
     if (R.diet === 'carn') {
       const prey = nearestPrey(e, 12);
       if (prey) { e.state = 'attack'; e.target = prey; return; }
-    } else if (R.diet === 'omn' && e.hunger < 30) {
+    } else if (R.diet === 'omn' && e.hunger < 50) {
       const prey = nearestPrey(e, 10);
       if (prey) { e.state = 'attack'; e.target = prey; return; }
     }
@@ -217,10 +225,10 @@ export function tickEntity(e, dt) {
 
   if (e.hp <= 0) { killEntity(e); return; }
 
-  // 决策（建造中的村民专心建造，不被觅食/繁殖打断）
+  // 决策（建造/进食中的村民专心完成，不被反复打断）
   if (e.thinkCd <= 0) {
     e.thinkCd = rnd(1.2, 3);
-    if (!e.child && e.state !== 'build') decide(e);
+    if (!e.child && e.state !== 'build' && e.state !== 'eat') decide(e);
     else if (e.child) e.state = 'wander';
   }
 
@@ -255,7 +263,7 @@ export function tickEntity(e, dt) {
     }
     case 'seekFood': {
       const dx = e.tx - e.x, dy = e.ty - e.y;
-      if (dx * dx + dy * dy < 1.2) { e.state = 'eat'; e.eatT = 2.5; }
+      if (dx * dx + dy * dy < 1.2) { e.state = 'eat'; e.eatT = 2.5; e.foodX = Math.floor(e.tx); e.foodY = Math.floor(e.ty); }
       else moveToward(e, dx, dy, spd, dt);
       break;
     }
@@ -263,7 +271,7 @@ export function tickEntity(e, dt) {
       const c = e.target;
       if (!c || c.dead) { e.state = 'wander'; break; }
       const dx = c.x - e.x, dy = c.y - e.y;
-      if (dx * dx + dy * dy < 1.2) { e.state = 'eat'; e.eatT = 2.5; }
+      if (dx * dx + dy * dy < 1.2) { e.state = 'eat'; e.eatT = 2.5; e.foodX = Math.floor(c.x); e.foodY = Math.floor(c.y); }
       else moveToward(e, dx, dy, spd, dt);
       break;
     }
@@ -274,7 +282,16 @@ export function tickEntity(e, dt) {
         e.hunger += 18 * dt;
         if (e.target.food <= 0) e.target.dead = true;
       }
-      if (e.eatT <= 0) { e.hunger = Math.min(100, e.hunger + 30); e.state = 'wander'; }
+      if (e.eatT <= 0) {
+        let gain = 20;
+        const fx = e.foodX, fy = e.foodY;
+        if (fx !== undefined && S.tiles[fy * W + fx] === T_FOREST && !S.apples.has(fx + ',' + fy)) { // 树上有苹果：采走，等再生
+          S.apples.set(fx + ',' + fy, APPLE_GROW);
+          gain += 30;
+        }
+        e.hunger = Math.min(100, e.hunger + gain);
+        e.state = 'wander';
+      }
       break;
     }
     case 'attack': {

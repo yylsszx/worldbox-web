@@ -24,13 +24,23 @@ function drawTile(d, wpx, ox, oy, x, y) {
   }
   // 地形装饰
   if (tt === T_FOREST) {
-    for (let k = 0; k < 4; k++) { // 2 大 2 小树，树冠叠层 + 阴影
+    // 精细森林：树冠有光照层次（右上亮/左下暗/顶高光）+ 树干投影
+    for (let k = 0; k < 4; k++) {
       const tx = ox + 1 + (rnd2(x, y, k + 10) * 4 | 0), ty = oy + 1 + (rnd2(x, y, k + 30) * 3 | 0);
       const big = k < 2;
-      putPx(d, wpx, tx + 1, ty + 3, [66, 48, 28]); if (big) putPx(d, wpx, tx, ty + 3, [66, 48, 28]);
-      putPx(d, wpx, tx, ty, [36, 92, 40]); putPx(d, wpx, tx + 1, ty, [44, 104, 44]);
-      putPx(d, wpx, tx, ty + 1, [44, 104, 44]); putPx(d, wpx, tx + 1, ty + 1, [30, 82, 34]);
-      if (big) { putPx(d, wpx, tx - 1, ty + 1, [50, 110, 50]); putPx(d, wpx, tx + 2, ty + 1, [40, 96, 42]); }
+      // 树干 + 地面投影
+      putPx(d, wpx, tx, ty + 3, [50, 36, 20]); putPx(d, wpx, tx + 1, ty + 3, [66, 48, 28]);
+      putPx(d, wpx, tx - 1, ty + 3, [30, 66, 28]);
+      // 树冠
+      putPx(d, wpx, tx, ty, [42, 102, 44]); putPx(d, wpx, tx + 1, ty, [52, 116, 50]);
+      putPx(d, wpx, tx, ty + 1, [36, 90, 38]); putPx(d, wpx, tx + 1, ty + 1, [46, 106, 46]);
+      if (big) {
+        putPx(d, wpx, tx - 1, ty, [36, 94, 40]); putPx(d, wpx, tx + 2, ty, [56, 122, 52]);
+        putPx(d, wpx, tx, ty - 1, [58, 126, 54]); putPx(d, wpx, tx + 1, ty - 1, [48, 110, 48]);
+        putPx(d, wpx, tx - 1, ty + 1, [32, 82, 36]); putPx(d, wpx, tx + 2, ty + 1, [38, 92, 40]);
+      } else {
+        putPx(d, wpx, tx - 1, ty, [34, 88, 38]); putPx(d, wpx, tx + 2, ty, [46, 104, 46]);
+      }
     }
   } else if (tt === T_STONE) {
     putPx(d, wpx, ox + 3, oy + 1, [190, 190, 198]); putPx(d, wpx, ox + 4, oy + 1, [190, 190, 198]);

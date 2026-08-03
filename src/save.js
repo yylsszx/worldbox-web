@@ -44,7 +44,7 @@ export function loadGame() {
     S.seed = d.seed; S.time = d.time;
     S.nextId = d.nextId; S.nextVillage = d.nextVillage;
     S.entities = []; S.buildings = []; S.villages = [];
-    S.fires = new Map(); S.volcanoes = []; S.rains = [];
+    S.fires = new Map(); S.apples = new Map(); S.volcanoes = []; S.rains = [];
     S.particles = []; S.lfx = [];
     const byId = {};
     for (const o of d.entities) {

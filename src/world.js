@@ -88,7 +88,7 @@ export function genWorld(seed, template, size) {
     t[y * W + x] = tt;
   }
   S.entities = []; S.buildings = []; S.villages = [];
-  S.fires = new Map(); S.volcanoes = []; S.rains = [];
+  S.fires = new Map(); S.apples = new Map(); S.volcanoes = []; S.rains = [];
   S.particles = []; S.lfx = []; S.time = 0;
   S.nextId = 1; S.nextVillage = 1;
   S.cam.x = W / 2; S.cam.y = H / 2; S.cam.zoom = zoomLimits().min; // 初始即全图，四周留 10px

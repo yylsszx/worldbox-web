@@ -8,6 +8,7 @@ export const TILE_NAMES = ['深水','浅水','沙地','草地','森林','石山'
 export const MAX_ENT = 1300;                          // 实体上限
 export const MAX_VILLAGE = 48;                        // 村庄上限
 export const PER_HOUSE = 4;                           // 每栋房屋可承载人口（村庄拥挤阈值）
+export const APPLE_GROW = 40;                         // 苹果被采后再生的 tick 数
 export const STAGES = [                               // 文明阶段（按村庄人口阈值）
   { name: '部落', min: 0 },
   { name: '村庄', min: 8 },

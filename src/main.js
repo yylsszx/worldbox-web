@@ -16,6 +16,11 @@ import './input.js';
 
 function tick(dt) {
   S.time += dt;
+  // 苹果再生（被摘走的果树随时间恢复）
+  for (const [k, t] of S.apples) {
+    if (t <= dt) S.apples.delete(k);
+    else S.apples.set(k, t - dt);
+  }
   tickFires(dt);
   tickRains(dt);
   for (let i = 0; i < S.volcanoes.length; i++) tickVolcano(S.volcanoes[i], dt);

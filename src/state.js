@@ -6,6 +6,7 @@ export const S = {
   w: W, h: H,               // 当前世界尺寸（生成/读取时更新）
   entities: [], buildings: [], villages: [],
   fires: new Map(),       // "x,y" -> {x,y,hp}
+  apples: new Map(),      // "x,y" -> 剩余再生 tick（被摘走的果树）
   volcanoes: [],          // {x,y,cd}
   rains: [],              // {x,y,r,life}
   particles: [], lfx: [], // 粒子 / 闪电特效
