@@ -11,7 +11,7 @@
 项目使用 ES Modules，浏览器对 `file://` 下的模块请求有 CORS 限制，需经本地服务器加载：
 
 ```bash
-python3 serve.py 8000          # 然后访问 http://localhost:8000
+python3 python/serve.py 8000          # 然后访问 http://localhost:8000
 # serve.py 禁用浏览器缓存（no-store），避免旧资源干扰；也可用 python3 -m http.server 8000
 ```
 
@@ -90,9 +90,9 @@ python3 serve.py 8000          # 然后访问 http://localhost:8000
 ## 📁 目录结构
 
 ```
-├── index.html          # 入口页面
-├── style.css           # 全部样式
-├── serve.py            # 本地服务器（禁用缓存）
+├── index.html          # 入口页面（根目录）
+├── css/                # 样式
+│   └── style.css
 ├── src/                # ES Modules 源码
 │   ├── main.js         # 主循环
 │   ├── world.js        # 世界生成（种子/模板）
@@ -107,8 +107,13 @@ python3 serve.py 8000          # 然后访问 http://localhost:8000
 │   ├── audio.js        # 音乐与音效
 │   ├── ui.js           # 界面
 │   └── ...             # 其余模块
+├── python/             # Python 脚本
+│   ├── serve.py        # 本地服务器（禁用缓存）
+│   ├── verify_pw.py    # Playwright 回归
+│   ├── sim_pw.py       # 长期文明模拟
+│   └── stress_pw.py    # 压力测试
+├── assets/             # 素材（音频 / UI 贴图）
 ├── docs/screenshots/   # 截图
-└── verify_pw.py        # Playwright 回归脚本
 ```
 
 ## ⌨️ 快捷键汇总
@@ -127,7 +132,7 @@ python3 serve.py 8000          # 然后访问 http://localhost:8000
 
 ```bash
 for f in src/*.js; do node --check "$f" || exit 1; done   # 语法检查
-python3 verify_pw.py                   # 端到端回归：世界生成/工具/灾害/存档/擦除
-python3 sim_pw.py                      # 长期文明模拟：繁殖/建房/战争/性能
-python3 stress_pw.py                   # 压力：天火+大量实体+8倍速下帧率
+python3 python/verify_pw.py            # 端到端回归：世界生成/工具/灾害/存档/擦除
+python3 python/sim_pw.py               # 长期文明模拟：繁殖/建房/战争/性能
+python3 python/stress_pw.py            # 压力：天火+大量实体+8倍速下帧率
 ```

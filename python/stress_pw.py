@@ -2,7 +2,7 @@
 import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 项目根
 # ES Modules 需经 HTTP 加载（file:// 下浏览器会因 CORS 拦截模块请求）
 _httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=BASE))
 _httpd.RequestHandlerClass.log_message = lambda *a: None

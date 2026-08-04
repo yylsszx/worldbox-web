@@ -11,7 +11,7 @@ A pure-frontend web adaptation of [WorldBox](https://worldbox.fandom.com/): play
 The project uses ES Modules; browsers enforce CORS on `file://` module requests, so serve it locally:
 
 ```bash
-python3 serve.py 8000          # then open http://localhost:8000
+python3 python/serve.py 8000          # then open http://localhost:8000
 # serve.py disables browser cache (no-store) to avoid stale assets; python3 -m http.server 8000 also works
 ```
 
@@ -90,9 +90,9 @@ Built-in seamless-looping BGM plus procedurally synthesized SFX: **creature call
 ## 📁 Project Structure
 
 ```
-├── index.html          # entry page
-├── style.css           # all styles
-├── serve.py            # local server (cache disabled)
+├── index.html          # entry page (project root)
+├── css/                # styles
+│   └── style.css
 ├── src/                # ES Modules source
 │   ├── main.js         # main loop
 │   ├── world.js        # world generation (seed/template)
@@ -107,8 +107,13 @@ Built-in seamless-looping BGM plus procedurally synthesized SFX: **creature call
 │   ├── audio.js        # music & SFX
 │   ├── ui.js           # UI
 │   └── ...             # other modules
+├── python/             # Python scripts
+│   ├── serve.py        # local server (cache disabled)
+│   ├── verify_pw.py    # Playwright regression
+│   ├── sim_pw.py       # long civilization sim
+│   └── stress_pw.py    # stress test
+├── assets/             # assets (audio / UI textures)
 ├── docs/screenshots/   # screenshots
-└── verify_pw.py        # Playwright regression script
 ```
 
 ## ⌨️ Hotkeys
@@ -127,7 +132,7 @@ Requires Chrome + Python playwright (`uv tool install playwright`); the scripts 
 
 ```bash
 for f in src/*.js; do node --check "$f" || exit 1; done   # syntax check
-python3 verify_pw.py                   # e2e regression: world gen / tools / disasters / save / erase
-python3 sim_pw.py                      # long civilization sim: reproduction / building / war / perf
-python3 stress_pw.py                   # stress: fire + many entities + 8x speed fps
+python3 python/verify_pw.py            # e2e regression: world gen / tools / disasters / save / erase
+python3 python/sim_pw.py               # long civilization sim: reproduction / building / war / perf
+python3 python/stress_pw.py            # stress: fire + many entities + 8x speed fps
 ```
