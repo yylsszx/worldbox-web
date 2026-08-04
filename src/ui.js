@@ -62,13 +62,8 @@ const GROUPS = [
   ]},
 ];
 
-// 存档作为独立模块（含存档按钮）
-const SAVE_GROUP = { title: '存档', tools: [
-  { id: 'save', name: '保存', desc: '保存到浏览器' },
-  { id: 'load', name: '读取', desc: '读取存档' },
-  { id: 'new', name: '新世界', desc: '重新生成世界' },
-]};
-const ALL_GROUPS = [...GROUPS, SAVE_GROUP];
+// 存档操作已上移到顶栏（btn-save / btn-load），底部工具栏只保留工具
+const ALL_GROUPS = GROUPS;
 
 function makeToolButton(tool) {
   const b = document.createElement('button');
@@ -76,16 +71,8 @@ function makeToolButton(tool) {
   b.appendChild(makeToolIcon(tool.id));
   const nm = document.createElement('span'); nm.textContent = tool.name;
   b.appendChild(nm);
-  if (['save', 'load', 'new'].includes(tool.id)) {
-    b.addEventListener('click', () => {
-      if (tool.id === 'save') saveGame();
-      if (tool.id === 'load') loadGame();
-      if (tool.id === 'new') openNewMapModal();
-    });
-  } else {
-    b.addEventListener('click', () => selectTool(tool.id));
-    if (tool.id === S.tool) b.classList.add('active');
-  }
+  b.addEventListener('click', () => selectTool(tool.id));
+  if (tool.id === S.tool) b.classList.add('active');
   return b;
 }
 
@@ -174,6 +161,8 @@ function setTopIcon(id, canvas, label) {
 }
 export function initTopBarUI() {
   setTopIcon('btn-newmap', makeIconCanvas(ICONS.new, 20), '新地图');
+  setTopIcon('btn-save', makeIconCanvas(ICONS.save, 20), '保存');
+  setTopIcon('btn-load', makeIconCanvas(ICONS.load, 20), '读取');
   setTopIcon('btn-pedia', makeIconCanvas(TOP_ICONS.pedia, 20), null);
   setTopIcon('btn-pause', makeIconCanvas(TOP_ICONS.pause, 20), null);
   // 品牌像素 logo
@@ -187,6 +176,8 @@ export function initTopBarUI() {
     brand.appendChild(sub);
   }
   document.getElementById('btn-pause').addEventListener('click', togglePause);
+  document.getElementById('btn-save').addEventListener('click', saveGame);
+  document.getElementById('btn-load').addEventListener('click', loadGame);
   document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
 // 交战模式：下拉框切换 和平(默认) / 狂暴

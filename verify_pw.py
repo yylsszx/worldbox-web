@@ -26,7 +26,6 @@ TOOL_GROUP = dict(
     rabbit='生物', fox='生物', bear='生物', elephant='生物', dragon='生物',
     meteor='灾害', lightning='灾害', tornado='灾害', earthquake='灾害', volcano='灾害', virus='灾害', fire='灾害', rain='灾害',
     heal='神术', erase='神术',
-    save='存档', load='存档', new='存档',
 )
 def click_tool(page, id):
     # 主工具栏可见则直接点；否则展开所属模块的 ⋯ 再点面板里的工具
@@ -164,10 +163,10 @@ with sync_playwright() as p:
           and isinstance(fd["x"], (int, float)) and isinstance(fd["y"], (int, float)),
           json.dumps(fire_data))
 
-    # 7. 存档读取
+    # 7. 存档读取（顶栏按钮）
     page.evaluate("""() => { window.__S.speed = 1; window.__S.paused = true; }""")
-    click_tool(page, 'save'); page.wait_for_timeout(300)
-    click_tool(page, 'load'); page.wait_for_timeout(300)
+    page.click('#btn-save'); page.wait_for_timeout(300)
+    page.click('#btn-load'); page.wait_for_timeout(300)
     saved = page.evaluate("""() => localStorage.getItem('worldbox_web_save_v1') !== null""")
     check("保存到 localStorage", saved)
 
