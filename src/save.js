@@ -6,7 +6,7 @@ import { toast } from './notify.js';
 export function saveGame() {
   try {
     const data = {
-      v: 1, seed: S.seed, time: S.time,
+      v: 2, seed: S.seed, time: S.time,
       w: S.w, h: S.h,
       nextId: S.nextId, nextVillage: S.nextVillage,
       combat: S.combat,
@@ -69,7 +69,10 @@ export function loadGame() {
     }
     for (const f of (d.fires || [])) S.fires.set(f.x + ',' + f.y, f);
     S.volcanoes = d.volcanoes || [];
-    S.combat = d.combat === 'frenzy' ? 'frenzy' : 'peace';
+    // 交战模式：v2 起三态；v1 存档的 peace 是旧默认（普通行为），映射为 normal
+    S.combat = d.v >= 2
+      ? (d.combat === 'normal' || d.combat === 'peace' || d.combat === 'frenzy' ? d.combat : 'normal')
+      : (d.combat === 'frenzy' ? 'frenzy' : 'normal');
     window.dispatchEvent(new CustomEvent('combatchange')); // 刷新顶栏交战模式按钮
     buildTileData();
     toast('✅ 存档已读取');

@@ -12,7 +12,7 @@ export const S = {
   particles: [], lfx: [], // 粒子 / 闪电特效
   cam: { x: W / 2, y: H / 2, zoom: 3.4, shake: 0 },
   tool: 'grass', brush: 4, brushShape: 'square', tip: '',
-  combat: 'peace',          // 交战模式：peace 和平(默认) / frenzy 狂暴(异族皆敌)
+  combat: 'normal',         // 交战模式：normal 普通(默认,兽人/熊/狼/龙交战) / peace 和平(生物互不攻击) / frenzy 狂暴(异族皆敌)
   paused: false, speed: 1, time: 0, seed: 1,
   fx: [],                   // 战斗特效：dmg(浮动伤害) / slash(挥砍) / claw(爪痕) / ring(震荡环) / boom(爆闪)
   fps: 60, nextId: 1, nextVillage: 1,

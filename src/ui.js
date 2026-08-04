@@ -180,11 +180,12 @@ export function initTopBarUI() {
   document.getElementById('btn-load').addEventListener('click', loadGame);
   document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
-// 交战模式：下拉框切换 和平(默认) / 狂暴
+// 交战模式：下拉框切换 普通(默认) / 和平 / 狂暴
+const COMBAT_LABEL = { normal: '⚖️ 普通', peace: '🕊️ 和平', frenzy: '🔥 狂暴' };
 function renderCombatBtn() {
   const btn = document.getElementById('btn-combat');
   if (!btn) return;
-  btn.textContent = S.combat === 'frenzy' ? '🔥 狂暴' : '🕊️ 和平';
+  btn.textContent = COMBAT_LABEL[S.combat] || COMBAT_LABEL.normal;
   btn.classList.toggle('active', S.combat === 'frenzy');
   document.querySelectorAll('.cm-item').forEach(b => b.classList.toggle('active', b.dataset.combat === S.combat));
 }
@@ -193,10 +194,13 @@ export function initCombatUI() {
   const menu = document.getElementById('combat-menu');
   btn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('hidden'); });
   menu.querySelectorAll('.cm-item').forEach(b => b.addEventListener('click', () => {
-    S.combat = b.dataset.combat === 'frenzy' ? 'frenzy' : 'peace';
+    S.combat = b.dataset.combat;
     renderCombatBtn();
     menu.classList.add('hidden');
-    logEvent(S.combat === 'frenzy' ? '🔥 狂暴模式开启：所有生物互相厮杀' : '🕊️ 已切换为和平模式');
+    const msg = S.combat === 'frenzy' ? '🔥 狂暴模式开启：所有生物互相厮杀'
+      : S.combat === 'peace' ? '🕊️ 和平模式开启：任何生物都不打架'
+      : '⚖️ 已切换为普通模式（兽人/熊/狼/龙交战）';
+    logEvent(msg);
   }));
   document.addEventListener('click', e => {
     if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== btn) menu.classList.add('hidden');

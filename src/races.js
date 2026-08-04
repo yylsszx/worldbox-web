@@ -18,16 +18,15 @@ export function isEnemy(a, b) {
   if (a === b) return false;
   if (a.type === 'corpse' || b.type === 'corpse') return false;
   if (a.type === 'meteor' || a.type === 'tornado' || a.type === 'volcano') return true; // 天灾
-  if (b.type === 'creature' && b.race === 'dragon') return false; // 谁也不会主动攻击龙(除龙)
-  if (a.type === 'creature' && a.race === 'dragon') return true;  // 龙攻击一切
-  if (a.type !== 'creature') return false;
-  if (b.type !== 'creature') return false;
+  if (a.type !== 'creature' || b.type !== 'creature') return false;
+  if (S.combat === 'peace') return false;   // 和平模式：任何生物都不打架（天灾除外）
+  if (b.race === 'dragon') return false;    // 谁也不会主动攻击龙(除龙)
+  if (a.race === 'dragon') return true;     // 龙攻击一切
   if (a.race === b.race) return false;
-  if (S.combat === 'frenzy') return true;              // 狂暴模式：异族皆敌
-  const r1 = a.race, r2 = b.race;
-  const R = RACES[r1];
-  if (R.diet === 'carn') return true;                          // 狼/龙捕食一切
-  if (R.diet === 'omn' && (r2 === 'sheep' || r2 === 'cow')) return a.hunger < 62; // 饿时狩猎
-  if (R.war && R.war.includes(r2)) return true;                // 种族战争
+  if (S.combat === 'frenzy') return true;   // 狂暴模式：异族皆敌
+  const R = RACES[a.race];
+  if (R.diet === 'carn') return true;                          // 狼/熊捕食一切
+  if (R.diet === 'omn' && (b.race === 'sheep' || b.race === 'cow')) return a.hunger < 62; // 饿时狩猎
+  if (R.war && R.war.includes(b.race)) return true;            // 种族战争
   return false;
 }
