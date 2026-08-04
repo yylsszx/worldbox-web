@@ -25,7 +25,7 @@ function villageName(race) {
 }
 
 export function joinVillage(e) {
-  if (e.type !== 'creature' || !RACES[e.race] || RACES[e.race].diet === 'carn') return;
+  if (e.type !== 'creature' || !RACES[e.race] || RACES[e.race].diet === 'carn' || !SMART.includes(e.race)) return;
   let best = null, bd = 1e9;
   for (const v of S.villages) {
     if (v.race !== e.race) continue;
