@@ -11,7 +11,6 @@ import { buildToolbar, initBrushUI, initNewMapUI, initTopBarUI, initPediaUI, set
 import { genWorld } from './world.js';
 import { initAudio } from './audio.js';
 import { initLogUI } from './log.js';
-import { initPerfUI } from './perf.js';
 import { initMinimap } from './minimap.js';
 import './input.js';
 
@@ -75,7 +74,6 @@ initTopBarUI();
 initCombatUI();
 initTips();
 initPediaUI();
-initPerfUI();
 initMinimap();
 requestAnimationFrame(loop);
 setInterval(updateStats, 300);

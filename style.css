@@ -206,17 +206,6 @@ body {
 }
 #pause-tag.hidden { display: none; }
 
-/* ---------- 顶部悬浮实时看板 ---------- */
-#perf-panel {
-  position: fixed; top: 52px; right: 12px; z-index: 30;
-  width: 118px; border: 2px solid #6f4f2c; border-radius: 8px;
-  background: url(assets/ui/wood.svg), #c99a5e;
-  padding: 6px 10px; font-size: 11px; color: #3a2612;
-  box-shadow: inset 0 1px 0 #f4ddb2, inset 0 0 12px rgba(70,45,15,.4), 0 3px 10px #0008;
-}
-#perf-panel .pf-row { display: flex; justify-content: space-between; margin: 2px 0; }
-#perf-panel .pf-row b { color: #2f1e0c; font-weight: bold; }
-
 /* ---------- 缩略小地图 ---------- */
 #minimap {
   position: absolute; right: 12px; bottom: 110px; z-index: 5;
