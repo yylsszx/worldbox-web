@@ -1,4 +1,4 @@
-import { RACES } from './races.js';
+import { RACES } from '../entities/races.js';
 
 // 像素 sprite：字符网格 -> 小离屏 canvas（渲染时硬边缩放，营造像素风）
 function canvasOf(rows, pal) {

@@ -1,3 +1,5 @@
+English · [简体中文](README.md)
+
 # 🌍 WorldBox Web — God Sandbox Simulator
 
 A pure-frontend web adaptation of [WorldBox](https://worldbox.fandom.com/): play as the "god" — paint terrain, spawn life, unleash disasters, and watch civilizations rise from tribes to kingdoms, or be wiped out by calamities.
@@ -93,20 +95,14 @@ Built-in seamless-looping BGM plus procedurally synthesized SFX: **creature call
 ├── index.html          # entry page (project root)
 ├── css/                # styles
 │   └── style.css
-├── src/                # ES Modules source
-│   ├── main.js         # main loop
-│   ├── world.js        # world generation (seed/template)
-│   ├── tiles.js        # terrain tile rendering
-│   ├── creatures.js    # creature AI & combat
-│   ├── villages.js     # villages & civilization
-│   ├── disasters.js    # disasters
-│   ├── races.js        # race stats & hostility
-│   ├── render.js       # rendering
-│   ├── sprites.js      # pixel sprites
-│   ├── fx.js           # combat effects
-│   ├── audio.js        # music & SFX
-│   ├── ui.js           # UI
-│   └── ...             # other modules
+├── src/                # ES Modules source (layered by concern)
+│   ├── main.js         # entry: main loop
+│   ├── core/           # constants / state / utils
+│   ├── world/          # world generation & terrain
+│   ├── entities/       # creature AI / villages / races
+│   ├── events/         # disasters / fires / weather
+│   ├── render/         # rendering / particles / effects / sprites
+│   └── ui/             # input / UI / save / audio / minimap
 ├── python/             # Python scripts
 │   ├── serve.py        # local server (cache disabled)
 │   ├── verify_pw.py    # Playwright regression
@@ -131,7 +127,7 @@ Built-in seamless-looping BGM plus procedurally synthesized SFX: **creature call
 Requires Chrome + Python playwright (`uv tool install playwright`); the scripts use the system Chrome:
 
 ```bash
-for f in src/*.js; do node --check "$f" || exit 1; done   # syntax check
+for f in $(find src -name '*.js'); do node --check "$f" || exit 1; done   # syntax check
 python3 python/verify_pw.py            # e2e regression: world gen / tools / disasters / save / erase
 python3 python/sim_pw.py               # long civilization sim: reproduction / building / war / perf
 python3 python/stress_pw.py            # stress: fire + many entities + 8x speed fps

@@ -1,9 +1,9 @@
-import { W, H, T_DIRT, T_GRASS } from './constants.js';
-import { S } from './state.js';
-import { clamp } from './utils.js';
-import { repaintTile } from './tiles.js';
-import { entitiesNear } from './creatures.js';
-import { burst } from './particles.js';
+import { W, H, T_DIRT, T_GRASS } from '../core/constants.js';
+import { S } from '../core/state.js';
+import { clamp } from '../core/utils.js';
+import { repaintTile } from '../world/tiles.js';
+import { entitiesNear } from '../entities/creatures.js';
+import { burst } from '../render/particles.js';
 
 export function rainAt(x, y, r) {
   S.rains.push({ x, y, r, life: 6 });

@@ -1,5 +1,5 @@
-import { S } from './state.js';
-import { rnd } from './utils.js';
+import { S } from '../core/state.js';
+import { rnd } from '../core/utils.js';
 
 export function burst(x, y, color, n, spd) {
   if (S.particles.length > 1600) return;

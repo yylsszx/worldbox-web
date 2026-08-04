@@ -1,8 +1,8 @@
-import { W, H, SIZES, setWorldSize, T_DEEP, T_WATER, T_SAND, T_GRASS, T_FOREST, T_STONE, T_SNOW, T_LAVA } from './constants.js';
-import { S, off, zoomLimits } from './state.js';
-import { fbm, clamp } from './utils.js';
+import { W, H, SIZES, setWorldSize, T_DEEP, T_WATER, T_SAND, T_GRASS, T_FOREST, T_STONE, T_SNOW, T_LAVA } from '../core/constants.js';
+import { S, off, zoomLimits } from '../core/state.js';
+import { fbm, clamp } from '../core/utils.js';
 import { buildTileData } from './tiles.js';
-import { toast } from './notify.js';
+import { toast } from '../core/notify.js';
 
 // 地图模板：不同参数产生不同地貌（多样化的种子世界）
 export const TEMPLATES = {

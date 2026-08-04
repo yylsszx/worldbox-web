@@ -1,5 +1,5 @@
-import { S, cv, input, zoomLimits } from './state.js';
-import { clamp, dist2 } from './utils.js';
+import { S, cv, input, zoomLimits } from '../core/state.js';
+import { clamp, dist2 } from '../core/utils.js';
 import { brushAt } from './tools.js';
 import { togglePause, setSpeed, selectEntity } from './ui.js';
 

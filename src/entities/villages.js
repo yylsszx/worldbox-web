@@ -1,9 +1,9 @@
-import { W, H, MAX_VILLAGE, PER_HOUSE, STAGES, T_WATER, T_DEEP, T_LAVA, T_STONE, T_SNOW } from './constants.js';
-import { S } from './state.js';
-import { clamp, rnd, dist2 } from './utils.js';
+import { W, H, MAX_VILLAGE, PER_HOUSE, STAGES, T_WATER, T_DEEP, T_LAVA, T_STONE, T_SNOW } from '../core/constants.js';
+import { S } from '../core/state.js';
+import { clamp, rnd, dist2 } from '../core/utils.js';
 import { RACES, SMART } from './races.js';
-import { burst } from './particles.js';
-import { logEvent } from './log.js';
+import { burst } from '../render/particles.js';
+import { logEvent } from '../ui/log.js';
 
 const MAX_HOUSES = [6, 10, 15, 22]; // 各文明阶段房屋上限
 function stageOf(pop) {

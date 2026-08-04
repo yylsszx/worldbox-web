@@ -1,3 +1,5 @@
+[English](README.en.md) · 简体中文
+
 # 🌍 WorldBox Web — 上帝沙盒模拟
 
 纯前端实现的 WorldBox 网页版：你扮演"上帝"，绘制地形、投放生命、降下天灾，观察文明从部落走向王国，或被灾难抹平。
@@ -93,20 +95,14 @@ python3 python/serve.py 8000          # 然后访问 http://localhost:8000
 ├── index.html          # 入口页面（根目录）
 ├── css/                # 样式
 │   └── style.css
-├── src/                # ES Modules 源码
-│   ├── main.js         # 主循环
-│   ├── world.js        # 世界生成（种子/模板）
-│   ├── tiles.js        # 地形瓦片绘制
-│   ├── creatures.js    # 生物 AI 与战斗
-│   ├── villages.js     # 村庄与文明
-│   ├── disasters.js    # 灾害
-│   ├── races.js        # 种族属性与敌我判定
-│   ├── render.js       # 渲染
-│   ├── sprites.js      # 像素 sprite
-│   ├── fx.js           # 战斗特效
-│   ├── audio.js        # 音乐与音效
-│   ├── ui.js           # 界面
-│   └── ...             # 其余模块
+├── src/                # ES Modules 源码（按功能分层）
+│   ├── main.js         # 入口：主循环
+│   ├── core/           # 基础：常量 / 状态 / 工具
+│   ├── world/          # 世界生成与地形
+│   ├── entities/       # 生物 AI / 村庄 / 种族
+│   ├── events/         # 灾害 / 火焰 / 天气
+│   ├── render/         # 渲染 / 粒子 / 特效 / sprite
+│   └── ui/             # 交互 / 界面 / 存档 / 音频 / 小地图
 ├── python/             # Python 脚本
 │   ├── serve.py        # 本地服务器（禁用缓存）
 │   ├── verify_pw.py    # Playwright 回归
@@ -131,7 +127,7 @@ python3 python/serve.py 8000          # 然后访问 http://localhost:8000
 环境需 Chrome + Python playwright（`uv tool install playwright`），测试脚本用系统 Chrome：
 
 ```bash
-for f in src/*.js; do node --check "$f" || exit 1; done   # 语法检查
+for f in $(find src -name '*.js'); do node --check "$f" || exit 1; done   # 语法检查
 python3 python/verify_pw.py            # 端到端回归：世界生成/工具/灾害/存档/擦除
 python3 python/sim_pw.py               # 长期文明模拟：繁殖/建房/战争/性能
 python3 python/stress_pw.py            # 压力：天火+大量实体+8倍速下帧率

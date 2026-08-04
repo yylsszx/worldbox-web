@@ -1,4 +1,4 @@
-import { S } from './state.js';
+import { S } from '../core/state.js';
 import { burst } from './particles.js';
 
 // 各族专属攻击特效：color 命中主色、kind 命中特效样式、sparks 命中火花数

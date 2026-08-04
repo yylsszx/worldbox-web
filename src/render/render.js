@@ -1,7 +1,7 @@
-import { W, H, T_LAVA, T_FOREST, T_WATER, T_DEEP } from './constants.js';
-import { S, cv, ctx, off, input } from './state.js';
-import { clamp, rnd } from './utils.js';
-import { RACES } from './races.js';
+import { W, H, T_LAVA, T_FOREST, T_WATER, T_DEEP } from '../core/constants.js';
+import { S, cv, ctx, off, input } from '../core/state.js';
+import { clamp, rnd } from '../core/utils.js';
+import { RACES } from '../entities/races.js';
 import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, CROWN, METEOR } from './sprites.js';
 
 export function render(rdt, alpha) {

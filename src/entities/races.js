@@ -1,4 +1,4 @@
-import { S } from './state.js';
+import { S } from '../core/state.js';
 
 export const RACES = {
   human:  { name: '人类', color: '#5b8def', skin: '#f0c8a4', hair: ['#3a2a18','#6b4a2a','#a08050','#c9c4bc'], speed: 1.15, maxHp: 22, atk: 3, lifespan: 110, mature: 18, preg: 14, mateCd: 35, diet: 'omn', war: ['orc'] },

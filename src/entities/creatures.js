@@ -1,12 +1,12 @@
-import { W, H, MAX_ENT, PER_HOUSE, APPLE_GROW, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from './constants.js';
-import { S } from './state.js';
-import { clamp, rnd, dist2, tileAt, inBounds } from './utils.js';
+import { W, H, MAX_ENT, PER_HOUSE, APPLE_GROW, T_DEEP, T_WATER, T_LAVA, T_STONE, T_FOREST, T_SNOW, T_GRASS } from '../core/constants.js';
+import { S } from '../core/state.js';
+import { clamp, rnd, dist2, tileAt, inBounds } from '../core/utils.js';
 import { RACES, SMART, isEnemy } from './races.js';
 import { joinVillage, finishBuild } from './villages.js';
-import { burst, smoke } from './particles.js';
-import { hitFx } from './fx.js';
-import { ignite } from './fires.js';
-import { sfx } from './audio.js';
+import { burst, smoke } from '../render/particles.js';
+import { hitFx } from '../render/fx.js';
+import { ignite } from '../events/fires.js';
+import { sfx } from '../ui/audio.js';
 
 export function spawnCreature(race, x, y, parentId) {
   if (S.entities.length >= MAX_ENT) return null;

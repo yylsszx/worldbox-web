@@ -1,7 +1,7 @@
-import { W, H, T_FOREST, T_GRASS, T_WATER, T_DEEP, T_STONE, T_SAND, T_SNOW, T_LAVA, T_DIRT } from './constants.js';
-import { S } from './state.js';
-import { repaintTile } from './tiles.js';
-import { damageBuilding } from './villages.js';
+import { W, H, T_FOREST, T_GRASS, T_WATER, T_DEEP, T_STONE, T_SAND, T_SNOW, T_LAVA, T_DIRT } from '../core/constants.js';
+import { S } from '../core/state.js';
+import { repaintTile } from '../world/tiles.js';
+import { damageBuilding } from '../entities/villages.js';
 
 export function ignite(x, y) {
   x = Math.round(x); y = Math.round(y);

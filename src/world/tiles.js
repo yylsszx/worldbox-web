@@ -1,9 +1,9 @@
 import {
   W, H, TILE_COLORS, TILE_SHADE,
   T_FOREST, T_STONE, T_LAVA, T_SNOW, T_WATER, T_DEEP, T_GRASS, T_SAND, T_DIRT,
-} from './constants.js';
-import { S, off, octx } from './state.js';
-import { clamp, rnd2 } from './utils.js';
+} from '../core/constants.js';
+import { S, off, octx } from '../core/state.js';
+import { clamp, rnd2 } from '../core/utils.js';
 
 function putPx(d, wpx, x, y, c) {
   const o = (y * wpx + x) * 4;

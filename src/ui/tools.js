@@ -1,12 +1,12 @@
-import { T_GRASS, T_FOREST, T_WATER, T_DEEP, T_SAND, T_STONE, T_SNOW, T_LAVA, T_DIRT } from './constants.js';
-import { S } from './state.js';
-import { rnd, dist2 } from './utils.js';
-import { applyTerrain } from './tiles.js';
-import { spawnCreature, entitiesNear } from './creatures.js';
-import { spawnMeteor, lightning, spawnTornado, earthquake, spawnVolcano } from './disasters.js';
-import { ignite } from './fires.js';
-import { rainAt, virusAt } from './weather.js';
-import { burst } from './particles.js';
+import { T_GRASS, T_FOREST, T_WATER, T_DEEP, T_SAND, T_STONE, T_SNOW, T_LAVA, T_DIRT } from '../core/constants.js';
+import { S } from '../core/state.js';
+import { rnd, dist2 } from '../core/utils.js';
+import { applyTerrain } from '../world/tiles.js';
+import { spawnCreature, entitiesNear } from '../entities/creatures.js';
+import { spawnMeteor, lightning, spawnTornado, earthquake, spawnVolcano } from '../events/disasters.js';
+import { ignite } from '../events/fires.js';
+import { rainAt, virusAt } from '../events/weather.js';
+import { burst } from '../render/particles.js';
 import { sfx } from './audio.js';
 
 // 放置生物时的叫声映射

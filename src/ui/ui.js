@@ -1,12 +1,12 @@
-import { S } from './state.js';
-import { PER_HOUSE, STAGES } from './constants.js';
-import { clamp } from './utils.js';
-import { toast } from './notify.js';
-import { RACES } from './races.js';
+import { S } from '../core/state.js';
+import { PER_HOUSE, STAGES } from '../core/constants.js';
+import { clamp } from '../core/utils.js';
+import { toast } from '../core/notify.js';
+import { RACES } from '../entities/races.js';
 import { logEvent } from './log.js';
 import { saveGame, loadGame } from './save.js';
-import { genWorld } from './world.js';
-import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES } from './sprites.js';
+import { genWorld } from '../world/world.js';
+import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES } from '../render/sprites.js';
 
 // 工具栏像素图标（生物复用游戏内 sprite，其余用 ICONS）
 function makeToolIcon(id) {

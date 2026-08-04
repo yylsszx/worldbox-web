@@ -1,6 +1,6 @@
 // 缩略小地图：地形 + 村庄 + 视野框，帮助上帝俯瞰全局
-import { S, cv } from './state.js';
-import { W, H, TILE_COLORS } from './constants.js';
+import { S, cv } from '../core/state.js';
+import { W, H, TILE_COLORS } from '../core/constants.js';
 
 const MW = 132, MH = 132;
 export function initMinimap() {

@@ -1,18 +1,18 @@
-import { W, H, T_LAVA } from './constants.js';
-import { S } from './state.js';
-import { ignite, tickFires } from './fires.js';
-import { tickRains } from './weather.js';
-import { tickVillages } from './villages.js';
-import { tickEntity } from './creatures.js';
-import { tickMeteor, tickTornado, tickVolcano } from './disasters.js';
-import { updateParticles } from './particles.js';
-import { render } from './render.js';
-import { buildToolbar, initBrushUI, initNewMapUI, initTopBarUI, initPediaUI, setSpeed, updateStats, initCombatUI, initTips } from './ui.js';
-import { genWorld } from './world.js';
-import { initAudio } from './audio.js';
-import { initLogUI } from './log.js';
-import { initMinimap } from './minimap.js';
-import './input.js';
+import { W, H, T_LAVA } from './core/constants.js';
+import { S } from './core/state.js';
+import { ignite, tickFires } from './events/fires.js';
+import { tickRains } from './events/weather.js';
+import { tickVillages } from './entities/villages.js';
+import { tickEntity } from './entities/creatures.js';
+import { tickMeteor, tickTornado, tickVolcano } from './events/disasters.js';
+import { updateParticles } from './render/particles.js';
+import { render } from './render/render.js';
+import { buildToolbar, initBrushUI, initNewMapUI, initTopBarUI, initPediaUI, setSpeed, updateStats, initCombatUI, initTips } from './ui/ui.js';
+import { genWorld } from './world/world.js';
+import { initAudio } from './ui/audio.js';
+import { initLogUI } from './ui/log.js';
+import { initMinimap } from './ui/minimap.js';
+import './ui/input.js';
 
 function tick(dt) {
   S.time += dt;

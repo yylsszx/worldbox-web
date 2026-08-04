@@ -1,15 +1,15 @@
 import {
   W, H, T_DIRT, T_SAND, T_WATER, T_DEEP, T_LAVA, T_STONE, T_FOREST, T_GRASS, T_SNOW,
-} from './constants.js';
-import { S } from './state.js';
-import { clamp, rnd } from './utils.js';
-import { repaintRect, repaintTile } from './tiles.js';
-import { damageBuilding } from './villages.js';
-import { burst, smoke, spark } from './particles.js';
+} from '../core/constants.js';
+import { S } from '../core/state.js';
+import { clamp, rnd } from '../core/utils.js';
+import { repaintRect, repaintTile } from '../world/tiles.js';
+import { damageBuilding } from '../entities/villages.js';
+import { burst, smoke, spark } from '../render/particles.js';
 import { ignite } from './fires.js';
-import { killEntity, entitiesNear } from './creatures.js';
-import { sfx } from './audio.js';
-import { logEvent } from './log.js';
+import { killEntity, entitiesNear } from '../entities/creatures.js';
+import { sfx } from '../ui/audio.js';
+import { logEvent } from '../ui/log.js';
 
 export function spawnMeteor(x, y) {
   S.entities.push({ id: S.nextId++, type: 'meteor', x, y: -6, px: x, py: -6, targetY: y, vy: 40, dead: false });

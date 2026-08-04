@@ -1,7 +1,7 @@
-import { W, H, SAVE_KEY, setWorldSize } from './constants.js';
-import { S, off } from './state.js';
-import { buildTileData } from './tiles.js';
-import { toast } from './notify.js';
+import { W, H, SAVE_KEY, setWorldSize } from '../core/constants.js';
+import { S, off } from '../core/state.js';
+import { buildTileData } from '../world/tiles.js';
+import { toast } from '../core/notify.js';
 
 export function saveGame() {
   try {
