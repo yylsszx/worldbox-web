@@ -141,8 +141,8 @@ export function render(rdt, alpha) {
       : R.race === 'bear' ? 0.95
       : 0.52) * s;
     if (r * z < 0.5) continue;
-    // 脚下阴影（不随浮动动画）
-    if (r * z > 1.2) {
+    // 脚下阴影（仅龙保留，其他生物去掉以减少视觉干扰）
+    if (R.big && r * z > 1.2) {
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath(); ctx.ellipse(e.x, e.y + r * 0.6, r * 0.95, r * 0.38, 0, 0, 6.29); ctx.fill();
     }
