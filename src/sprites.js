@@ -544,3 +544,19 @@ export const CROWN = canvasOf([
   '........',
   '........',
 ], { G: '#ffd94a', R: '#d03020' });
+
+// 陨石（像素岩石块，底部熔岩发光）
+export const METEOR = canvasOf([
+  '....FFFF....',
+  '...FRRRRF...',
+  '..FRRRRRRF..',
+  '..FRRLLRRF..',
+  '.FRRLLOORRF.',
+  '.FRRLOOORRF.',
+  '.FRRLOOORRF.',
+  '.FRRLLOORRF.',
+  '..FRRLLRRF..',
+  '..FRRRRRRF..',
+  '...FRRRRF...',
+  '....FFFF....',
+], { R: '#5a4436', F: '#ff7a2a', L: '#ff6a1a', O: '#ffcc44' });

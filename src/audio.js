@@ -8,7 +8,7 @@ window.__audio = audio; // 供自动化验证
 
 let actx = null;
 let enabled = false;
-let lastPop = 0, lastHit = 0;
+let lastPop = 0, lastHit = 0, lastRoar = 0;
 
 function ac() {
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -69,6 +69,20 @@ export function sfx(name) {
         break;
       }
       case 'click': playTone('square', 820, 600, 0.06, 0.06); break;      // UI
+      case 'grunt': case 'sheep': case 'cow': case 'wolf': case 'bear': case 'dragon': { // 生物叫声（限流）
+        if (performance.now() - lastRoar < 180) return;
+        lastRoar = performance.now();
+        if (name === 'grunt') playTone('square', 420, 260, 0.12, 0.1);        // 人形短喊
+        else if (name === 'sheep') playTone('sine', 760, 540, 0.22, 0.12);    // 羊咩
+        else if (name === 'cow') playTone('square', 160, 110, 0.4, 0.16);     // 牛哞
+        else if (name === 'wolf') playTone('sine', 380, 760, 0.5, 0.13);      // 狼嚎
+        else if (name === 'bear') playTone('sawtooth', 130, 75, 0.55, 0.18);  // 熊吼
+        else { playTone('square', 95, 55, 0.8, 0.22); playNoise('lowpass', 260, 50, 0.7, 0.2); } // 龙吼
+        break;
+      }
+      case 'wind': playNoise('bandpass', 420, 90, 1.1, 0.22); break;          // 龙卷风呼啸
+      case 'fire': playNoise('lowpass', 900, 500, 0.3, 0.13); break;          // 火焰
+      case 'rain': playNoise('highpass', 2600, 900, 0.5, 0.08); break;        // 雨声
       case 'hit': {                                                        // 攻击命中（限流）
         if (performance.now() - lastHit < 70) return;
         lastHit = performance.now();

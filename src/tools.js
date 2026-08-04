@@ -7,6 +7,10 @@ import { spawnMeteor, lightning, spawnTornado, earthquake, spawnVolcano } from '
 import { ignite } from './fires.js';
 import { rainAt, virusAt } from './weather.js';
 import { burst } from './particles.js';
+import { sfx } from './audio.js';
+
+// 放置生物时的叫声映射
+const ROAR = { human: 'grunt', elf: 'grunt', dwarf: 'grunt', orc: 'grunt', sheep: 'sheep', cow: 'cow', wolf: 'wolf', bear: 'bear', dragon: 'dragon' };
 
 export function brushAt(wx, wy, tool) {
   const now = performance.now();
@@ -25,18 +29,21 @@ export function brushAt(wx, wy, tool) {
       const gap = cd[tool] || 0;
       if (now - gap < 160) break; cd[tool] = now;
       spawnCreature(tool, wx + rnd(-S.brush, S.brush), wy + rnd(-S.brush, S.brush));
+      sfx(ROAR[tool]);
       break;
     }
     case 'sheep': case 'cow': case 'wolf': case 'bear': {
       const gap = cd[tool] || 0;
       if (now - gap < 150) break; cd[tool] = now;
       for (let i = 0; i < 2; i++) spawnCreature(tool, wx + rnd(-S.brush, S.brush), wy + rnd(-S.brush, S.brush));
+      sfx(ROAR[tool]);
       break;
     }
     case 'dragon': {
       const gap = cd[tool] || 0;
       if (now - gap < 700) break; cd[tool] = now;
       spawnCreature(tool, wx, wy);
+      sfx(ROAR[tool]);
       break;
     }
     case 'meteor': {
@@ -65,9 +72,10 @@ export function brushAt(wx, wy, tool) {
       for (let i = 0; i < r * 2; i++) {
         ignite(Math.round(wx + rnd(-r, r)), Math.round(wy + rnd(-r, r)));
       }
+      sfx('fire');
       break;
     }
-    case 'rain': rainAt(wx, wy, S.brush + 3); break;
+    case 'rain': rainAt(wx, wy, S.brush + 3); sfx('rain'); break;
     case 'heal': {
       for (const e of entitiesNear(wx, wy, S.brush + 2)) {
         if (e.type === 'creature') { e.hp = e.maxHp; e.infection = 0; e.hunger = Math.max(e.hunger, 80); }

@@ -2,7 +2,7 @@ import { W, H, T_LAVA, T_FOREST, T_WATER, T_DEEP } from './constants.js';
 import { S, cv, ctx, off, input } from './state.js';
 import { clamp, rnd } from './utils.js';
 import { RACES } from './races.js';
-import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, DUST, CROWN } from './sprites.js';
+import { SPRITES, buildingSprite, VOLCANO, FIRE_SPRITES, CROWN, METEOR } from './sprites.js';
 
 export function render(rdt, alpha) {
   if (alpha === undefined) alpha = 0;
@@ -115,66 +115,51 @@ export function render(rdt, alpha) {
     if (e.type === 'meteor') {
       const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
       const t = performance.now();
-      // 炽热尾迹：白芯 → 橙 → 红，沿下落方向递减（运动模糊）
-      for (let i = 0; i < 6; i++) {
-        const off = i * 0.6;
-        const a = Math.max(0.05, 0.6 - i * 0.1);
+      // 像素尾迹：白 → 橙 → 红，沿下落方向硬边像素块递减（运动模糊）
+      for (let i = 1; i <= 5; i++) {
+        const a = Math.max(0.06, 0.55 - i * 0.1);
         const col = i < 2 ? '255,238,205' : i < 4 ? '255,140,50' : '255,70,20';
         ctx.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(mx, my - off, 0.55 - i * 0.07, 0, 6.29); ctx.fill();
+        const s2 = 0.34 - i * 0.05, off = i * 0.55;
+        ctx.fillRect(mx - s2 / 2, my - off - s2 / 2, s2, s2);
       }
-      // 陨石块：深灰多边形（顶点由 id 伪随机固定），缓慢自旋 + 熔岩裂纹脉动
-      const s = 0.62;
-      ctx.save();
-      ctx.translate(mx, my);
-      ctx.rotate(e.id * 0.7 + t * 0.006);
-      ctx.beginPath();
-      for (let k = 0; k < 7; k++) {
-        const ang = k / 7 * 6.28, rr = s * (0.78 + 0.25 * Math.abs(Math.sin(e.id * 3 + k * 1.7)));
-        const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
-        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = '#3a2f2c'; ctx.fill();
-      ctx.strokeStyle = '#241b18'; ctx.lineWidth = 0.05; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,120,40,' + (0.45 + Math.sin(t * 0.02 + e.id) * 0.3).toFixed(2) + ')';
-      ctx.lineWidth = 0.08;
-      ctx.beginPath(); ctx.moveTo(-0.22, 0); ctx.lineTo(0.08, -0.14); ctx.lineTo(0.28, 0.04); ctx.stroke();
-      ctx.restore();
+      // 陨石块（像素 sprite，硬边缩放 + 轻微摆动）
+      const wob = Math.sin(t * 0.015 + e.id) * 0.06;
+      ctx.drawImage(METEOR, mx - 0.55 + wob, my - 0.55, 1.1, 1.1);
       continue;
     }
     if (e.type === 'tornado') {
       const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
       const t = performance.now();
-      // 底部旋转沙尘（扩散椭圆，两圈反向错相）
-      ctx.drawImage(DUST, mx - 0.75, my - 0.12, 1.5, 0.5);
-      for (let k = 0; k < 3; k++) {
-        ctx.fillStyle = 'rgba(150,130,110,' + (0.13 - k * 0.03).toFixed(2) + ')';
-        ctx.beginPath();
-        ctx.ellipse(mx, my + 0.05, 0.95 + k * 0.32, 0.36, t * 0.004 + k * 2.1, 0, 6.29);
-        ctx.fill();
-      }
-      // 旋转漏斗云：顶部细窄 → 底部宽阔，层间转速递增，明暗渐变
-      const segs = 8;
-      for (let i = 0; i < segs; i++) {
-        const yy = my - 1.2 + i / (segs - 1) * 1.1;
-        const rw = (0.08 + (i / segs) * 0.68) * (1 + Math.sin(i * 1.7 + t * 0.013) * 0.12);
-        const v = 160 - i * 10;
-        ctx.strokeStyle = 'rgba(' + (v + 40) + ',' + (v + 18) + ',' + v + ',' + (0.6 - i * 0.03).toFixed(2) + ')';
-        ctx.lineWidth = 0.16 + i * 0.02;
-        ctx.beginPath();
-        const sp = 10;
-        for (let k = 0; k <= sp; k++) {
-          const a = k / sp * 6.28 + t * 0.018 * (1 + i * 0.22);
-          const rr = rw * (0.5 + 0.5 * Math.sin(a + i));
-          const px = mx + Math.cos(a) * rr, py = yy + Math.sin(a) * rr;
-          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      // 像素漏斗云：顶部细窄 → 底部宽阔，两层错位像素块，层间摆动模拟旋转
+      const layers = 7;
+      for (let i = 0; i < layers; i++) {
+        const yy = my - 1.2 + i / (layers - 1) * 1.1;
+        const rw = 0.14 + (i / layers) * 0.6;
+        const shift = Math.sin(t * 0.012 + i * 2.1) * 0.1;
+        const v = 168 - i * 11;
+        ctx.fillStyle = 'rgb(' + (v + 34) + ',' + (v + 12) + ',' + v + ')';
+        const n = Math.max(3, Math.round(rw * 9));
+        for (let k = 0; k < n; k++) {
+          const px = mx - rw + k * (rw * 2 / (n - 1)) + shift;
+          ctx.fillRect(px, yy, 0.09, 0.09);
         }
-        ctx.stroke();
+        ctx.fillStyle = 'rgb(' + (v + 48) + ',' + (v + 24) + ',' + (v + 6) + ')';
+        for (let k = 0; k < n - 1; k++) {
+          const px = mx - rw + (k + 0.5) * (rw * 2 / (n - 1)) - shift;
+          ctx.fillRect(px, yy + 0.09, 0.09, 0.09);
+        }
       }
-      // 顶部云盖
-      ctx.fillStyle = 'rgba(175,170,165,0.5)';
-      ctx.beginPath(); ctx.ellipse(mx, my - 1.2, 0.62, 0.28, 0, 0, 6.29); ctx.fill();
+      // 底部旋转沙尘：像素块环绕
+      for (let k = 0; k < 12; k++) {
+        const a = k * 1.9 + t * 0.006;
+        const rr = 0.35 + (k % 4) * 0.2;
+        ctx.fillStyle = 'rgba(150,128,100,0.3)';
+        ctx.fillRect(mx + Math.cos(a) * rr - 0.05, my + Math.sin(a * 0.5) * 0.14 + 0.03, 0.1, 0.1);
+      }
+      // 顶部云盖：像素块
+      ctx.fillStyle = 'rgba(182,178,172,0.8)';
+      for (let k = -3; k <= 3; k++) ctx.fillRect(mx + k * 0.13 - 0.05, my - 1.28, 0.1, 0.09);
       continue;
     }
     if (e.type === 'volcano') {
