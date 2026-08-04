@@ -4,6 +4,7 @@ import { clamp, rnd, dist2, tileAt, inBounds } from './utils.js';
 import { RACES, SMART, isEnemy } from './races.js';
 import { joinVillage, finishBuild } from './villages.js';
 import { burst, smoke } from './particles.js';
+import { hitFx } from './fx.js';
 import { ignite } from './fires.js';
 import { sfx } from './audio.js';
 
@@ -338,6 +339,9 @@ export function tickEntity(e, dt) {
           smoke(o.x, o.y, '#555', 2);
           for (let i = 0; i < 2; i++) ignite(Math.round(o.x + rnd(-1, 1)), Math.round(o.y + rnd(-1, 1)));
           o.hp -= 10;
+          o.hurtT = 0.22;
+          hitFx(e, o, 10);
+          sfx('hit');
           if (o.hp <= 0) killEntity(o);
         }
       } else if (d2v > 1.6) moveToward(e, o.x - e.x, o.y - e.y, spd, dt);
@@ -347,7 +351,9 @@ export function tickEntity(e, dt) {
           e.atkCd = 0.9;
           if (o.type === 'creature') {
             o.hp -= R.atk;
-            burst(o.x, o.y, '#e04040', 2);
+            o.hurtT = 0.22;
+            hitFx(e, o, R.atk);
+            sfx('hit');
             if (o.hp <= 0) killEntity(o);
           }
           if (o.type === 'corpse') { o.food -= 25; }

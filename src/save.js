@@ -9,6 +9,7 @@ export function saveGame() {
       v: 1, seed: S.seed, time: S.time,
       w: S.w, h: S.h,
       nextId: S.nextId, nextVillage: S.nextVillage,
+      combat: S.combat,
       tiles: Array.from(S.tiles),
       entities: S.entities.map(e => ({
         id: e.id, type: e.type, race: e.race, x: e.x, y: e.y, dir: e.dir,
@@ -68,6 +69,8 @@ export function loadGame() {
     }
     for (const f of (d.fires || [])) S.fires.set(f.x + ',' + f.y, f);
     S.volcanoes = d.volcanoes || [];
+    S.combat = d.combat === 'frenzy' ? 'frenzy' : 'peace';
+    window.dispatchEvent(new CustomEvent('combatchange')); // 刷新顶栏交战模式按钮
     buildTileData();
     toast('✅ 存档已读取');
   } catch (err) {

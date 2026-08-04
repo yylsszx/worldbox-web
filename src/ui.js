@@ -189,6 +189,30 @@ export function initTopBarUI() {
   document.getElementById('btn-pause').addEventListener('click', togglePause);
   document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
+// 交战模式：下拉框切换 和平(默认) / 狂暴
+function renderCombatBtn() {
+  const btn = document.getElementById('btn-combat');
+  if (!btn) return;
+  btn.textContent = S.combat === 'frenzy' ? '🔥 狂暴' : '🕊️ 和平';
+  btn.classList.toggle('active', S.combat === 'frenzy');
+  document.querySelectorAll('.cm-item').forEach(b => b.classList.toggle('active', b.dataset.combat === S.combat));
+}
+export function initCombatUI() {
+  const btn = document.getElementById('btn-combat');
+  const menu = document.getElementById('combat-menu');
+  btn.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('hidden'); });
+  menu.querySelectorAll('.cm-item').forEach(b => b.addEventListener('click', () => {
+    S.combat = b.dataset.combat === 'frenzy' ? 'frenzy' : 'peace';
+    renderCombatBtn();
+    menu.classList.add('hidden');
+    logEvent(S.combat === 'frenzy' ? '🔥 狂暴模式开启：所有生物互相厮杀' : '🕊️ 已切换为和平模式');
+  }));
+  document.addEventListener('click', e => {
+    if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== btn) menu.classList.add('hidden');
+  });
+  window.addEventListener('combatchange', renderCombatBtn); // 读档后刷新按钮
+  renderCombatBtn();
+}
 function renderPedia(tab) {
   const body = document.getElementById('pp-body');
   if (tab === 'civil') { renderCivil(body); return; }

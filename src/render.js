@@ -171,13 +171,21 @@ export function render(rdt, alpha) {
       ctx.strokeStyle = 'rgba(120,220,60,0.8)'; ctx.lineWidth = 0.07;
       ctx.beginPath(); ctx.arc(px, py, ss / 2 + 0.12, 0, 6.29); ctx.stroke();
     }
-    // 血条
-    if (e.hp < e.maxHp * 0.98 && e.type === 'creature') {
-      const w = ss * 1.6, h = 0.09;
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.fillRect(px - w / 2, py - ss / 2 - 0.08, w, h);
-      ctx.fillStyle = e.hp > e.maxHp * 0.5 ? '#5bd75b' : '#e05555';
-      ctx.fillRect(px - w / 2, py - ss / 2 - 0.08, w * clamp(e.hp / e.maxHp, 0, 1), h);
+    // 血条（受伤才显示；受击瞬间闪白高亮）
+    if (e.hp < e.maxHp * 0.98) {
+      if (e.hurtT > 0) e.hurtT -= rdt;
+      const w = ss * 1.7, h = 0.13;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(px - w / 2, py - ss / 2 - 0.16, w, h);
+      const hp = clamp(e.hp / e.maxHp, 0, 1);
+      ctx.fillStyle = hp > 0.5 ? '#5bd75b' : hp > 0.25 ? '#e0b13a' : '#e05555';
+      ctx.fillRect(px - w / 2 + 0.02, py - ss / 2 - 0.14, (w - 0.04) * hp, h - 0.04);
+      if (e.hurtT > 0) { // 刚挨打：血条闪白
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px - w / 2 + 0.02, py - ss / 2 - 0.14, (w - 0.04) * hp, h - 0.04);
+        ctx.globalAlpha = 1;
+      }
     }
   }
 
@@ -210,6 +218,49 @@ export function render(rdt, alpha) {
       if (L && !L.dead) ctx.drawImage(CROWN, L.x - 0.3, L.y - 1.15, 0.6, 0.6);
     }
   }
+
+  // 战斗特效（浮动伤害 / 挥砍 / 爪痕 / 震荡环 / 龙炎爆）
+  for (let i = S.fx.length - 1; i >= 0; i--) {
+    const f = S.fx[i];
+    f.t += rdt;
+    if (f.t >= f.life) { S.fx.splice(i, 1); continue; }
+    const p = f.t / f.life, a = 1 - p;
+    if (f.kind === 'dmg') {
+      ctx.globalAlpha = Math.min(1, a * 1.5);
+      ctx.font = 'bold ' + (11 / z) + 'px sans-serif'; // 缩放取反，保持屏幕大小
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(15,8,0,0.85)'; ctx.lineWidth = 2.4 / z;
+      ctx.strokeText(f.txt, f.x, f.y - p * 0.85);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.txt, f.x, f.y - p * 0.85);
+      ctx.textAlign = 'left';
+    } else if (f.kind === 'slash') {
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = f.color; ctx.lineWidth = 0.13;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, 0.4 + p * 0.4, f.dir - 1.2, f.dir + 0.7 + p * 0.5);
+      ctx.stroke();
+    } else if (f.kind === 'claw') {
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = f.color; ctx.lineWidth = 0.07;
+      for (let k = -1; k <= 1; k++) {
+        const d = f.dir + k * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(f.x + Math.cos(f.dir) * 0.15, f.y + Math.sin(f.dir) * 0.15);
+        ctx.lineTo(f.x + Math.cos(d) * (0.3 + p * 0.18), f.y + Math.sin(d) * (0.3 + p * 0.18));
+        ctx.stroke();
+      }
+    } else if (f.kind === 'ring') {
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = f.color; ctx.lineWidth = 0.11;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 0.14 + p * 0.55, 0, 6.29); ctx.stroke();
+    } else if (f.kind === 'boom') {
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = f.color; ctx.lineWidth = 0.28;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 0.2 + p * 1.0, 0, 6.29); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
 
   // 粒子
   for (const p of S.particles) {

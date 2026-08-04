@@ -1,3 +1,5 @@
+import { S } from './state.js';
+
 export const RACES = {
   human:  { name: '人类', color: '#5b8def', skin: '#f0c8a4', hair: ['#3a2a18','#6b4a2a','#a08050','#c9c4bc'], speed: 1.15, maxHp: 22, atk: 3, lifespan: 110, mature: 18, preg: 14, mateCd: 35, diet: 'omn', war: ['orc'] },
   elf:    { name: '精灵', color: '#3fbf7f', skin: '#f3e3c8', hair: ['#d9b31f','#c8a11a','#e8d55f','#f0e8c0'], speed: 1.25, maxHp: 20, atk: 3, lifespan: 170, mature: 22, preg: 16, mateCd: 40, diet: 'omn', war: ['orc','dwarf'] },
@@ -21,6 +23,7 @@ export function isEnemy(a, b) {
   if (a.type !== 'creature') return false;
   if (b.type !== 'creature') return false;
   if (a.race === b.race) return false;
+  if (S.combat === 'frenzy') return true;              // 狂暴模式：异族皆敌
   const r1 = a.race, r2 = b.race;
   const R = RACES[r1];
   if (R.diet === 'carn') return true;                          // 狼/龙捕食一切

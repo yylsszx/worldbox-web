@@ -33,6 +33,26 @@ body {
 .stat.dwarf b { color: #9a6a20; }
 .stat.orc b { color: #6a8a2f; }
 #worldctl { display: flex; align-items: center; gap: 6px; }
+/* 交战模式下拉框 */
+#combat-wrap { position: relative; }
+#combat-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 80;
+  display: flex; flex-direction: column; gap: 2px; min-width: 196px;
+  background: url(assets/ui/wood.svg), #dbb77e;
+  border: 2px solid #7a5426; border-radius: 8px; padding: 4px;
+  box-shadow: 0 8px 20px rgba(20,10,0,.5);
+}
+#combat-menu.hidden { display: none; }
+.cm-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  background: transparent; border: 0; border-radius: 6px; padding: 7px 10px;
+  font-size: 12.5px; color: #2f1e0c; cursor: pointer; text-align: left;
+}
+.cm-item:hover { background: #f0d9a8; }
+.cm-item.active { background: #b0761f; color: #fff; }
+.cm-item b { font-size: 13px; }
+.cm-item span { font-size: 10.5px; color: #7a5a2c; }
+.cm-item.active span { color: #ffe9c0; }
 #speedctl { display: flex; gap: 4px; }
 .ctl {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;

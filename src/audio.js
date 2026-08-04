@@ -10,7 +10,7 @@ window.__audio = audio; // 供自动化验证
 
 let actx = null;
 let enabled = false;
-let lastPop = 0;
+let lastPop = 0, lastHit = 0;
 
 function ac() {
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -71,6 +71,12 @@ export function sfx(name) {
         break;
       }
       case 'click': playTone('square', 820, 600, 0.06, 0.06); break;      // UI
+      case 'hit': {                                                        // 攻击命中（限流）
+        if (performance.now() - lastHit < 70) return;
+        lastHit = performance.now();
+        playNoise('highpass', 900, 500, 0.07, 0.2);
+        break;
+      }
       case 'place': playTone('sine', 500, 700, 0.08, 0.1); break;         // 放置生物
     }
   } catch (e) { /* 音频不可用则静默 */ }
