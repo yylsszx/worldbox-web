@@ -90,10 +90,9 @@ export function repaintRect(x0, y0, x1, y1) {
 export function applyTerrain(cx, cy, r, type) {
   const x0 = clamp(Math.round(cx - r), 0, W - 1), x1 = clamp(Math.round(cx + r), 0, W - 1);
   const y0 = clamp(Math.round(cy - r), 0, H - 1), y1 = clamp(Math.round(cy + r), 0, H - 1);
-  const sq = S.brushShape === 'square';
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const dx = x - cx, dy = y - cy;
-    const hit = sq ? Math.abs(dx) <= r && Math.abs(dy) <= r : dx * dx + dy * dy <= r * r;
+    const hit = Math.abs(dx) <= r && Math.abs(dy) <= r; // 方形笔刷
     if (hit) {
       S.tiles[y * W + x] = type;
       if (type === T_WATER || type === T_DEEP) { // 水淹建筑

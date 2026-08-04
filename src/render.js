@@ -1,4 +1,4 @@
-import { W, H, T_LAVA, T_FOREST } from './constants.js';
+import { W, H, T_LAVA, T_FOREST, T_WATER, T_DEEP } from './constants.js';
 import { S, cv, ctx, off, input } from './state.js';
 import { clamp, rnd } from './utils.js';
 import { RACES } from './races.js';
@@ -47,6 +47,22 @@ export function render(rdt, alpha) {
       const a2 = 0.25 + Math.sin(t * 0.013 + x * 7 + y * 3) * 0.2;
       ctx.fillStyle = 'rgba(255,90,20,' + a2.toFixed(2) + ')';
       ctx.beginPath(); ctx.arc(x + 0.3, y + 0.7, 0.18, 0, 6.29); ctx.fill();
+    }
+  }
+  // 海洋波光：斜向波纹随时间流动，浅水/深水不同亮度（放大时逐瓦片，俯瞰抽稀省性能）
+  if (fine) {
+    const t = performance.now();
+    const step = z > 4 ? 1 : 2;
+    const wx0 = Math.max(0, cam.x - cw / 2 / z - 2) | 0, wx1 = Math.min(W - 1, cam.x + cw / 2 / z + 2) | 0;
+    const wy0 = Math.max(0, cam.y - ch / 2 / z - 2) | 0, wy1 = Math.min(H - 1, cam.y + ch / 2 / z + 2) | 0;
+    for (let y = wy0; y <= wy1; y += step) for (let x = wx0; x <= wx1; x += step) {
+      const tt = S.tiles[y * W + x];
+      if (tt !== T_WATER && tt !== T_DEEP) continue;
+      const ph = Math.sin(t * 0.0022 + x * 0.72 + y * 1.28);
+      if (ph < 0.2) continue;
+      const a = (ph * 0.55) * (tt === T_WATER ? 0.55 : 0.38);
+      ctx.fillStyle = tt === T_WATER ? 'rgba(198,218,252,' + a.toFixed(2) + ')' : 'rgba(150,182,230,' + a.toFixed(2) + ')';
+      ctx.fillRect(x + 0.12 + ph * 0.15, y + 0.18 + ((x * 0.37) % 0.28), 0.18, 0.1);
     }
   }
 
@@ -98,31 +114,67 @@ export function render(rdt, alpha) {
     }
     if (e.type === 'meteor') {
       const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
-      // 长火焰尾（沿下落方向向上递减）
-      for (let i = 1; i <= 4; i++) {
-        const off = i * 0.8, a = Math.max(0.08, 0.5 - i * 0.1), rr = 0.5 - i * 0.1;
-        ctx.fillStyle = 'rgba(255,150,50,' + a.toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(mx, my - off, rr, 0, 6.29); ctx.fill();
+      const t = performance.now();
+      // 炽热尾迹：白芯 → 橙 → 红，沿下落方向递减（运动模糊）
+      for (let i = 0; i < 6; i++) {
+        const off = i * 0.6;
+        const a = Math.max(0.05, 0.6 - i * 0.1);
+        const col = i < 2 ? '255,238,205' : i < 4 ? '255,140,50' : '255,70,20';
+        ctx.fillStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(mx, my - off, 0.55 - i * 0.07, 0, 6.29); ctx.fill();
       }
-      ctx.fillStyle = '#ff8844';
-      ctx.beginPath(); ctx.arc(mx, my, 0.55, 0, 6.29); ctx.fill();
-      ctx.fillStyle = '#ffdd66';
-      ctx.beginPath(); ctx.arc(mx, my, 0.3, 0, 6.29); ctx.fill();
+      // 陨石块：深灰多边形（顶点由 id 伪随机固定），缓慢自旋 + 熔岩裂纹脉动
+      const s = 0.62;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(e.id * 0.7 + t * 0.006);
+      ctx.beginPath();
+      for (let k = 0; k < 7; k++) {
+        const ang = k / 7 * 6.28, rr = s * (0.78 + 0.25 * Math.abs(Math.sin(e.id * 3 + k * 1.7)));
+        const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#3a2f2c'; ctx.fill();
+      ctx.strokeStyle = '#241b18'; ctx.lineWidth = 0.05; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,120,40,' + (0.45 + Math.sin(t * 0.02 + e.id) * 0.3).toFixed(2) + ')';
+      ctx.lineWidth = 0.08;
+      ctx.beginPath(); ctx.moveTo(-0.22, 0); ctx.lineTo(0.08, -0.14); ctx.lineTo(0.28, 0.04); ctx.stroke();
+      ctx.restore();
       continue;
     }
     if (e.type === 'tornado') {
       const mx = e.px + (e.x - e.px) * alpha, my = e.py + (e.y - e.py) * alpha;
-      ctx.drawImage(DUST, mx - 0.6, my - 0.15, 1.2, 0.6);
-      ctx.fillStyle = 'rgba(120,110,100,0.35)';
-      ctx.beginPath(); ctx.arc(mx, my, 0.55, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = 'rgba(180,180,200,0.75)'; ctx.lineWidth = 0.18;
-      ctx.beginPath();
-      for (let i = 0; i <= 8; i++) {
-        const a = i / 8 * 6.28, rr = (0.35 + i * 0.09) * (1 + Math.sin(i * 2 + performance.now() * 0.02) * 0.3);
-        const px = mx + Math.cos(a) * rr, py = my + i * 0.22;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      const t = performance.now();
+      // 底部旋转沙尘（扩散椭圆，两圈反向错相）
+      ctx.drawImage(DUST, mx - 0.75, my - 0.12, 1.5, 0.5);
+      for (let k = 0; k < 3; k++) {
+        ctx.fillStyle = 'rgba(150,130,110,' + (0.13 - k * 0.03).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 0.05, 0.95 + k * 0.32, 0.36, t * 0.004 + k * 2.1, 0, 6.29);
+        ctx.fill();
       }
-      ctx.stroke();
+      // 旋转漏斗云：顶部细窄 → 底部宽阔，层间转速递增，明暗渐变
+      const segs = 8;
+      for (let i = 0; i < segs; i++) {
+        const yy = my - 1.2 + i / (segs - 1) * 1.1;
+        const rw = (0.08 + (i / segs) * 0.68) * (1 + Math.sin(i * 1.7 + t * 0.013) * 0.12);
+        const v = 160 - i * 10;
+        ctx.strokeStyle = 'rgba(' + (v + 40) + ',' + (v + 18) + ',' + v + ',' + (0.6 - i * 0.03).toFixed(2) + ')';
+        ctx.lineWidth = 0.16 + i * 0.02;
+        ctx.beginPath();
+        const sp = 10;
+        for (let k = 0; k <= sp; k++) {
+          const a = k / sp * 6.28 + t * 0.018 * (1 + i * 0.22);
+          const rr = rw * (0.5 + 0.5 * Math.sin(a + i));
+          const px = mx + Math.cos(a) * rr, py = yy + Math.sin(a) * rr;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      // 顶部云盖
+      ctx.fillStyle = 'rgba(175,170,165,0.5)';
+      ctx.beginPath(); ctx.ellipse(mx, my - 1.2, 0.62, 0.28, 0, 0, 6.29); ctx.fill();
       continue;
     }
     if (e.type === 'volcano') {
@@ -289,11 +341,7 @@ export function render(rdt, alpha) {
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = 1.5 / z2;
     ctx.setLineDash([3 / z2, 2.5 / z2]);
-    if (S.brushShape === 'square') {
-      ctx.strokeRect(input.mouse.x - S.brush - 0.5, input.mouse.y - S.brush - 0.5, S.brush * 2 + 1, S.brush * 2 + 1);
-    } else {
-      ctx.beginPath(); ctx.arc(input.mouse.x, input.mouse.y, S.brush + 0.5, 0, 6.29); ctx.stroke();
-    }
+    ctx.strokeRect(input.mouse.x - S.brush - 0.5, input.mouse.y - S.brush - 0.5, S.brush * 2 + 1, S.brush * 2 + 1);
     ctx.setLineDash([]);
   }
   ctx.restore();

@@ -172,13 +172,7 @@ body {
 .b-label { color: #6b4a2a; font-size: 11px; }
 #brush-size { min-width: 22px; text-align: right; color: #2f1e0c; font-size: 13px; font-weight: bold; }
 #brush-range { width: 92px; accent-color: #b0761f; }
-.shape-btns { display: flex; gap: 4px; }
-.shape-btn {
-  background: url(assets/ui/wood.svg), #e7c99b; color: #3a2612; border: 1px solid #8a6638;
-  border-radius: 6px; padding: 2px 9px; cursor: pointer; font-size: 14px; line-height: 1.2;
-}
-.shape-btn:hover { filter: brightness(1.05); }
-.shape-btn.active { background: #c8872f; border-color: #a06a18; color: #fff; }
+#brush-range::-webkit-slider-thumb { background: #b0761f; }
 #toast {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
   border: 2px solid #6f4f2c; color: #2f1e0c;

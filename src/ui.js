@@ -280,11 +280,6 @@ export function initPediaUI() {
     renderPedia(b.dataset.tab);
   }));
 }
-export function setBrushShape(sh) {
-  S.brushShape = sh;
-  document.getElementById('shape-square').classList.toggle('active', sh === 'square');
-  document.getElementById('shape-circle').classList.toggle('active', sh === 'circle');
-}
 // 新世界弹窗：种子 / 模板 / 大小，确认后生成
 let lastSeed = '', lastTemplate = 'classic', curSize = 'medium';
 function setNmSize(size) {
@@ -362,12 +357,9 @@ export function initBrushUI() {
   range.value = S.brush;
   document.getElementById('brush-size').textContent = S.brush;
   range.addEventListener('input', () => {
-    S.brush = clamp(+range.value, 1, 50);
+    S.brush = clamp(+range.value, 1, 30);
     document.getElementById('brush-size').textContent = S.brush;
   });
-  setBrushShape(S.brushShape);
-  document.getElementById('shape-square').addEventListener('click', () => setBrushShape('square'));
-  document.getElementById('shape-circle').addEventListener('click', () => setBrushShape('circle'));
 }
 let raceAlive = {}; // 上次采样时的文明存活状态
 

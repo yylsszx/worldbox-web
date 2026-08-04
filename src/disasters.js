@@ -23,9 +23,22 @@ export function tickMeteor(e, dt) {
   }
 }
 function explode(x, y, r, dmg) {
-  burst(x, y, '#ff7733', 26, 2);
-  burst(x, y, '#ffcc44', 14, 2);
-  smoke(x, y, '#555', 8);
+  burst(x, y, '#ffcc44', 20, 2.4);
+  burst(x, y, '#ff7733', 26, 2.2);
+  smoke(x, y, '#3a3a3a', 14);
+  // 冲击波环（fx 渲染层）
+  S.fx.push({ kind: 'ring', x, y, t: 0, life: 0.45, color: '#fff0c8', dir: 0 });
+  S.fx.push({ kind: 'boom', x, y, t: 0, life: 0.5, color: '#ff7a30', dir: 0 });
+  // 烧红碎石块：上抛再落
+  for (let i = 0; i < 10; i++) {
+    const a = Math.random() * 6.28, v = rnd(2, 5.5);
+    S.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: rnd(0.8, 1.6), t: 0, color: Math.random() < 0.5 ? '#ff7733' : '#5a4a40', size: rnd(0.12, 0.28), grav: 1.2 });
+  }
+  // 烟尘柱上升
+  for (let i = 0; i < 8; i++) {
+    const a = rnd(-0.5, 0.5), v = rnd(1, 2.5);
+    S.particles.push({ x: x + a, y, vx: a * 0.3, vy: -v, life: rnd(1, 2), t: 0, color: '#2c2c2c', size: rnd(0.3, 0.6), grav: -0.1 });
+  }
   S.cam.shake = Math.min(2, S.cam.shake + 1.2);
   for (const e of entitiesNear(x, y, r + 2)) {
     if (e.type === 'creature') {
@@ -77,6 +90,11 @@ export function tickTornado(e, dt) {
   e.y += Math.sin(e.dir) * 2.1 * dt;
   e.x = clamp(e.x, 1, W - 1); e.y = clamp(e.y, 1, H - 1);
   spark(e.x, e.y, '#c8c8d8', 2);
+  // 吸起的碎屑：绕龙卷风旋转并甩出（草/土色）
+  if (Math.random() < 0.5) {
+    const a = Math.random() * 6.28;
+    S.particles.push({ x: e.x + Math.cos(a) * 0.9, y: e.y, vx: Math.cos(a + 1.57) * 1.6, vy: -rnd(0.4, 1.2), life: rnd(0.4, 0.9), t: 0, color: Math.random() < 0.6 ? '#8a7a5a' : '#5a6a4a', size: rnd(0.08, 0.16), grav: 0.6 });
+  }
   for (const o of entitiesNear(e.x, e.y, 2.4)) {
     if (o.type === 'creature') {
       o.hp -= 3 * dt;
