@@ -6,7 +6,7 @@ import { RACES } from './races.js';
 import { logEvent } from './log.js';
 import { saveGame, loadGame } from './save.js';
 import { genWorld } from './world.js';
-import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES, TOP_ICONS, makeIconCanvas } from './sprites.js';
+import { SPRITES, ICONS, VOLCANO, FIRE_SPRITES } from './sprites.js';
 
 // 工具栏像素图标（生物复用游戏内 sprite，其余用 ICONS）
 function makeToolIcon(id) {
@@ -139,53 +139,34 @@ export function selectTool(id) {
 export function setSpeed(n) {
   S.speed = n; S.paused = false;
   document.querySelectorAll('.spd').forEach(b => b.classList.toggle('active', +b.dataset.spd === n));
-  document.getElementById('btn-pause').classList.remove('active');
   const pb = document.getElementById('btn-pause');
-  pb.innerHTML = '';
-  pb.appendChild(makeIconCanvas(TOP_ICONS.pause, 20));
+  pb.classList.remove('active');
+  pb.innerHTML = '<i class="fa-solid fa-pause"></i>';
   document.getElementById('pause-tag').classList.add('hidden');
 }
 export function togglePause() {
   S.paused = !S.paused;
   const b = document.getElementById('btn-pause');
   b.classList.toggle('active', S.paused);
-  b.innerHTML = '';
-  b.appendChild(makeIconCanvas(S.paused ? TOP_ICONS.play : TOP_ICONS.pause, 20));
+  b.innerHTML = S.paused ? '<i class="fa-solid fa-play"></i>' : '<i class="fa-solid fa-pause"></i>';
   document.getElementById('pause-tag').classList.toggle('hidden', !S.paused);
 }
-function setTopIcon(id, canvas, label) {
-  const btn = document.getElementById(id);
-  btn.innerHTML = '';
-  btn.appendChild(canvas);
-  if (label) { const s = document.createElement('span'); s.textContent = label; btn.appendChild(s); }
-}
 export function initTopBarUI() {
-  setTopIcon('btn-newmap', makeIconCanvas(ICONS.new, 20), '新地图');
-  setTopIcon('btn-save', makeIconCanvas(ICONS.save, 20), '保存');
-  setTopIcon('btn-load', makeIconCanvas(ICONS.load, 20), '读取');
-  setTopIcon('btn-pedia', makeIconCanvas(TOP_ICONS.pedia, 20), null);
-  setTopIcon('btn-pause', makeIconCanvas(TOP_ICONS.pause, 20), null);
-  // 品牌像素 logo
-  const brand = document.querySelector('.brand');
-  if (brand) {
-    brand.innerHTML = '';
-    brand.appendChild(makeIconCanvas(TOP_ICONS.logo, 18));
-    const b = document.createElement('b'); b.textContent = 'WorldBox';
-    brand.appendChild(b);
-    const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = 'Web 版上帝模拟器';
-    brand.appendChild(sub);
-  }
   document.getElementById('btn-pause').addEventListener('click', togglePause);
   document.getElementById('btn-save').addEventListener('click', saveGame);
   document.getElementById('btn-load').addEventListener('click', loadGame);
   document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.spd)));
 }
 // 交战模式：下拉框切换 普通(默认) / 和平 / 狂暴
-const COMBAT_LABEL = { normal: '⚖️ 普通', peace: '🕊️ 和平', frenzy: '🔥 狂暴' };
+const COMBAT_LABEL = {
+  normal: '<i class="fa-solid fa-scale-balanced"></i> 普通',
+  peace: '<i class="fa-solid fa-dove"></i> 和平',
+  frenzy: '<i class="fa-solid fa-fire"></i> 狂暴',
+};
 function renderCombatBtn() {
   const btn = document.getElementById('btn-combat');
   if (!btn) return;
-  btn.textContent = COMBAT_LABEL[S.combat] || COMBAT_LABEL.normal;
+  btn.innerHTML = COMBAT_LABEL[S.combat] || COMBAT_LABEL.normal;
   btn.classList.toggle('active', S.combat === 'frenzy');
   document.querySelectorAll('.cm-item').forEach(b => b.classList.toggle('active', b.dataset.combat === S.combat));
 }

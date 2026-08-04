@@ -6,45 +6,46 @@
 <title>WorldBox Web — 上帝沙盒模拟</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230b1119'/><rect y='9' width='16' height='7' fill='%231a3460'/><rect x='0' y='11' width='5' height='5' fill='%232f5f9e'/><rect x='6' y='10' width='10' height='6' fill='%235aa844'/><rect x='10' y='7' width='6' height='4' fill='%233f8a3a'/><rect x='12' y='5' width='4' height='3' fill='%236b4a2a'/></svg>">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
 <div id="app">
   <!-- 顶栏 -->
   <header id="topbar">
-    <div class="brand">🌍 <b>WorldBox</b><span class="sub">Web 版上帝模拟器</span></div>
+    <div class="brand"><i class="fa-solid fa-earth-americas"></i> <b>WorldBox</b><span class="sub">Web 版上帝模拟器</span></div>
     <div id="stats">
-      <span class="stat" title="总人口"><span class="ico">👥</span><b id="st-pop">0</b></span>
-      <span class="stat human" title="人类"><span class="ico">👤</span><b id="st-human">0</b></span>
-      <span class="stat elf" title="精灵"><span class="ico">🧝</span><b id="st-elf">0</b></span>
-      <span class="stat dwarf" title="矮人"><span class="ico">🧔</span><b id="st-dwarf">0</b></span>
-      <span class="stat orc" title="兽人"><span class="ico">👹</span><b id="st-orc">0</b></span>
-      <span class="stat" title="村庄"><span class="ico">🏘️</span><b id="st-village">0</b></span>
-      <span class="stat" title="游戏时间(年)"><span class="ico">🕰️</span><b id="st-time">0年</b></span>
-      <span class="stat" title="帧率"><span class="ico">⚡</span><b id="st-fps">60</b></span>
-      <span class="stat" title="尸体"><span class="ico">💀</span><b id="st-corpse">0</b></span>
-      <span class="stat" title="建筑"><span class="ico">🏠</span><b id="st-build">0</b></span>
+      <span class="stat" title="总人口"><i class="fa-solid fa-users"></i><b id="st-pop">0</b></span>
+      <span class="stat human" title="人类"><i class="fa-solid fa-user"></i><b id="st-human">0</b></span>
+      <span class="stat elf" title="精灵"><i class="fa-solid fa-seedling"></i><b id="st-elf">0</b></span>
+      <span class="stat dwarf" title="矮人"><i class="fa-solid fa-hammer"></i><b id="st-dwarf">0</b></span>
+      <span class="stat orc" title="兽人"><i class="fa-solid fa-hand-fist"></i><b id="st-orc">0</b></span>
+      <span class="stat" title="村庄"><i class="fa-solid fa-people-roof"></i><b id="st-village">0</b></span>
+      <span class="stat" title="游戏时间(年)"><i class="fa-solid fa-clock"></i><b id="st-time">0年</b></span>
+      <span class="stat" title="帧率"><i class="fa-solid fa-bolt"></i><b id="st-fps">60</b></span>
+      <span class="stat" title="尸体"><i class="fa-solid fa-skull"></i><b id="st-corpse">0</b></span>
+      <span class="stat" title="建筑"><i class="fa-solid fa-house"></i><b id="st-build">0</b></span>
     </div>
     <div id="worldctl">
       <div id="combat-wrap">
-        <button id="btn-combat" class="ctl" title="交战模式：普通 / 和平 / 狂暴">⚖️ 普通</button>
+        <button id="btn-combat" class="ctl" title="交战模式：普通 / 和平 / 狂暴"><i class="fa-solid fa-scale-balanced"></i> 普通</button>
         <div id="combat-menu" class="hidden">
-          <button class="cm-item" data-combat="normal"><b>⚖️ 普通模式</b><span>兽人 / 熊 / 狼 / 龙 交战</span></button>
-          <button class="cm-item" data-combat="peace"><b>🕊️ 和平模式</b><span>任何生物都不打架</span></button>
-          <button class="cm-item" data-combat="frenzy"><b>🔥 狂暴模式</b><span>所有生物互相厮杀</span></button>
+          <button class="cm-item" data-combat="normal"><b><i class="fa-solid fa-scale-balanced"></i> 普通模式</b><span>兽人 / 熊 / 狼 / 龙 交战</span></button>
+          <button class="cm-item" data-combat="peace"><b><i class="fa-solid fa-dove"></i> 和平模式</b><span>任何生物都不打架</span></button>
+          <button class="cm-item" data-combat="frenzy"><b><i class="fa-solid fa-fire"></i> 狂暴模式</b><span>所有生物互相厮杀</span></button>
         </div>
       </div>
-      <button id="btn-save" class="ctl" title="保存到浏览器">保存</button>
-      <button id="btn-load" class="ctl" title="读取存档">读取</button>
-      <button id="btn-newmap" class="ctl" title="创建新世界（种子 / 模板 / 大小）">🗺️ 新地图</button>
-      <button id="btn-pedia" class="ctl" title="图鉴">📖</button>
-      <button id="btn-sound" class="ctl" title="背景音乐开关">🔊</button>
+      <button id="btn-save" class="ctl" title="保存到浏览器"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+      <button id="btn-load" class="ctl" title="读取存档"><i class="fa-solid fa-folder-open"></i> 读取</button>
+      <button id="btn-newmap" class="ctl" title="创建新世界（种子 / 模板 / 大小）"><i class="fa-solid fa-map"></i> 新地图</button>
+      <button id="btn-pedia" class="ctl" title="图鉴"><i class="fa-solid fa-book-open"></i></button>
+      <button id="btn-sound" class="ctl" title="背景音乐开关"><i class="fa-solid fa-volume-high"></i></button>
     </div>
     <div id="speedctl">
-      <button id="btn-pause" class="ctl" title="暂停/继续 (P)">⏸️</button>
-      <button class="ctl spd" data-spd="1" title="1倍速 (1)">🐌</button>
-      <button class="ctl spd" data-spd="2" title="2倍速 (2)">🐢</button>
-      <button class="ctl spd" data-spd="4" title="4倍速 (3)">🐇</button>
-      <button class="ctl spd" data-spd="8" title="8倍速 (4)">🚀</button>
+      <button id="btn-pause" class="ctl" title="暂停/继续 (P)"><i class="fa-solid fa-pause"></i></button>
+      <button class="ctl spd" data-spd="1" title="1倍速 (1)">1x</button>
+      <button class="ctl spd" data-spd="2" title="2倍速 (2)">2x</button>
+      <button class="ctl spd" data-spd="4" title="4倍速 (3)">4x</button>
+      <button class="ctl spd" data-spd="8" title="8倍速 (4)">8x</button>
     </div>
   </header>
 

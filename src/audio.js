@@ -1,8 +1,6 @@
 // 音频：BGM（<audio> 无缝循环）+ 程序化音效（Web Audio 合成，无需外部文件）。
 // 浏览器 autoplay 策略要求先有用户手势，首次交互后才启用音频。
 
-import { TOP_ICONS, makeIconCanvas } from './sprites.js';
-
 const audio = new Audio('assets/audio/bgm.mp3');
 audio.loop = true;
 audio.volume = 0.5;
@@ -85,8 +83,8 @@ export function sfx(name) {
 export function initAudio() {
   const btn = document.getElementById('btn-sound');
   const setIcon = on => {
-    btn.innerHTML = '';
-    btn.appendChild(makeIconCanvas(on ? TOP_ICONS.soundOn : TOP_ICONS.soundOff, 20));
+    const ico = btn.querySelector('i');
+    if (ico) ico.className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
   };
   setIcon(true);
   const start = () => {
