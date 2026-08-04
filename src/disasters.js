@@ -109,6 +109,7 @@ export function spawnVolcano(x, y) {
   repaintRect(x0, y0, x1, y1);
   for (const b of [...S.buildings]) if (Math.hypot(b.x - x, b.y - y) < r + 1) damageBuilding(b.x, b.y, 999);
   for (const e of entitiesNear(x, y, r + 1)) if (e.type === 'creature') { e.hp -= 20; if (e.hp <= 0) killEntity(e); }
+  S.entities.push({ id: S.nextId++, type: 'volcano', x, y, dead: false });
   S.volcanoes.push({ x, y, cd: rnd(4, 9) });
   S.cam.shake = Math.min(2, S.cam.shake + 0.8);
   smoke(x, y, '#444', 12);

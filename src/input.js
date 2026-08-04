@@ -67,7 +67,10 @@ function pickEntity(wx, wy) {
 function onMove(e) {
   const sx = e.clientX - cv.getBoundingClientRect().left, sy = e.clientY - cv.getBoundingClientRect().top;
   const w = screenToWorld(sx, sy);
-  input.mouse.x = w.x; input.mouse.y = w.y; input.mouse.in = true;
+  input.mouse.x = w.x; input.mouse.y = w.y;
+  // 仅当光标在画布内才算悬停画布（避免移出画布后 mouseleave 被立刻覆盖）
+  const r0 = cv.getBoundingClientRect();
+  input.mouse.in = e.clientX >= r0.left && e.clientX <= r0.right && e.clientY >= r0.top && e.clientY <= r0.bottom;
   if (input.panning && input.lastPan) {
     const c = S.cam, dpr = cv.width / cv.clientWidth;
     c.x -= (sx - input.lastPan.sx) * dpr / c.zoom; c.y -= (sy - input.lastPan.sy) * dpr / c.zoom;
@@ -105,6 +108,8 @@ cv.addEventListener('wheel', e => {
 }, { passive: false });
 cv.addEventListener('mouseleave', () => { input.mouse.in = false; updateCursor(); });
 window.addEventListener('keydown', e => {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return; // 输入框聚焦时不抢快捷键
   if (e.code === 'KeyP') { e.preventDefault(); togglePause(); } // 暂停改为 P，空格专用于平移
   if (e.key === '1') setSpeed(1);
   if (e.key === '2') setSpeed(2);

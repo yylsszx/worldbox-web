@@ -30,10 +30,11 @@ export function spawnCorpse(x, y, race) {
   if (S.entities.length >= MAX_ENT) return;
   S.entities.push({
     id: S.nextId++, type: 'corpse', race,
-    x, y, hp: 1, food: 40, decay: 90, age: 0,
+    x, y, px: x, py: y, hp: 1, food: 40, decay: 90, age: 0,
   });
 }
 export function killEntity(e, silent) {
+  if (e.dead) return;
   if (e.type === 'creature') {
     const t = tileAt(e.x, e.y);
     if (t !== T_WATER && t !== T_DEEP && t !== T_LAVA && !silent) spawnCorpse(e.x, e.y, e.race);
@@ -243,8 +244,8 @@ export function tickEntity(e, dt) {
   if (e.hunger > 60 && e.infection <= 0) e.hp = Math.min(e.maxHp, e.hp + 0.06 * dt * (R.maxHp / 22));
   // 衰老
   if (e.age > e.ageMax) e.hp -= 1.5 * dt;
-  // 幼体成长
-  if (e.age < 0) { e.age += dt; if (e.age >= 0) { e.child = false; e.age = Math.min(e.age, 0.01); } }
+  // 幼体成年（年龄已在上面累加一次，这里只判断是否跨过 0 岁）
+  if (e.child && e.age >= 0) { e.child = false; e.age = Math.max(0.01, e.age); }
 
   if (e.hp <= 0) { killEntity(e); return; }
 
@@ -369,7 +370,7 @@ export function tickEntity(e, dt) {
       else {
         e.mateCd = R.mateCd * rnd(0.8, 1.2);
         o.mateCd = R.mateCd * rnd(0.8, 1.2);
-        if (Math.random() < 0.5) e.pregnant = true; else o.pregnant = true;
+        if (e.sex === 'f') e.pregnant = true; else o.pregnant = true; // 只有雌性怀孕
         if (e.pregnant) e.pregT = 0; else o.pregT = 0;
         burst((e.x + o.x) / 2, (e.y + o.y) / 2, '#ffb0d0', 5);
         e.state = 'wander';

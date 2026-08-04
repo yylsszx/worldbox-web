@@ -16,8 +16,8 @@ export function isEnemy(a, b) {
   if (a === b) return false;
   if (a.type === 'corpse' || b.type === 'corpse') return false;
   if (a.type === 'meteor' || a.type === 'tornado' || a.type === 'volcano') return true; // 天灾
-  if (b.type === 'dragon') return false; // 谁也不会主动攻击龙(除龙)
-  if (a.type === 'dragon') return true;  // 龙攻击一切
+  if (b.type === 'creature' && b.race === 'dragon') return false; // 谁也不会主动攻击龙(除龙)
+  if (a.type === 'creature' && a.race === 'dragon') return true;  // 龙攻击一切
   if (a.type !== 'creature') return false;
   if (b.type !== 'creature') return false;
   if (a.race === b.race) return false;

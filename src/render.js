@@ -134,6 +134,7 @@ export function render(rdt, alpha) {
     }
     if (e.type !== 'creature') continue;
     const R = RACES[e.race];
+    if (!R) continue; // 旧存档中已删除种族的实体安全跳过
     const s = e.child ? 0.62 : 1;
     const r = (R.big ? 1.5
       : R.race === 'wolf' ? 0.6

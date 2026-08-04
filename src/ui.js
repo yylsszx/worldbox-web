@@ -291,6 +291,7 @@ export function initNewMapUI() {
     lastSeed = document.getElementById('nm-seed').value.trim();
     lastTemplate = document.getElementById('nm-template').value;
     genWorld(lastSeed, lastTemplate, curSize);
+    HISTORY.length = 0; raceAlive = {}; // 新世界清空跨世界统计
     closeNewMapModal();
   });
 }
@@ -306,6 +307,7 @@ export function selectEntity(sel) {
   let html = '';
   if (sel.type === 'creature') {
     const R = RACES[sel.race];
+    if (!R) { panel.classList.add('hidden'); return; } // 旧存档被删种族的实体，不渲染详情
     html = '<div class="ip-name">' + R.name + (sel.sex === 'f' ? ' ♀' : ' ♂') + '</div>';
     html += '<div class="ip-row"><span>状态</span><b>' + (STATE_NAMES[sel.state] || sel.state) + '</b></div>';
     const hpPct = clamp(sel.hp / sel.maxHp * 100, 0, 100);

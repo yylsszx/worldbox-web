@@ -49,7 +49,7 @@ export function loadGame() {
     const byId = {};
     for (const o of d.entities) {
       const e = {
-        id: o.id, type: o.type, race: o.race, x: o.x, y: o.y, dir: o.dir || 0,
+        id: o.id, type: o.type, race: o.race, x: o.x, y: o.y, px: o.x, py: o.y, dir: o.dir || 0,
         hp: o.hp, maxHp: o.maxHp, hunger: o.hunger, age: o.age, ageMax: o.ageMax,
         mature: o.mature, sex: o.sex, pregnant: o.pregnant, pregT: o.pregT,
         mateCd: o.mateCd, thinkCd: o.thinkCd, state: o.state || 'wander',
