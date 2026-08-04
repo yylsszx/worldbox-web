@@ -38,27 +38,21 @@ body {
   white-space: nowrap;
   box-shadow: inset 0 -1px 0 rgba(0,0,0,.25);
 }
-/* 顶栏自定义悬浮提示（替代原生 title） */
-.ctl, .stat, .ext-badge { position: relative; }
-.ctl::after, .stat::after, .ext-badge::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 7px);
-  left: 50%;
-  transform: translateX(-50%);
+/* 顶栏自定义悬浮提示（全局浮动框，跟随鼠标，不受父级 overflow 裁剪） */
+#tipbox {
+  position: fixed;
   background: #2a1a08;
   color: #ffe9c0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
-  padding: 4px 9px;
+  padding: 5px 10px;
   border-radius: 6px;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0,0,0,.45);
-  opacity: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5);
   pointer-events: none;
-  z-index: 100;
+  z-index: 1000;
+  max-width: 280px;
 }
-.ctl:hover::after, .ctl:focus-visible::after, .stat:hover::after, .ext-badge:hover::after { opacity: 1; }
+#tipbox.hidden { display: none; }
 #stats { display: flex; gap: 12px; flex: 1; overflow: hidden; }
 .stat { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: #5a3f22; white-space: nowrap; }
 .stat i { width: 14px; text-align: center; font-size: 12px; }

@@ -189,6 +189,24 @@ export function initCombatUI() {
   window.addEventListener('combatchange', renderCombatBtn); // 读档后刷新按钮
   renderCombatBtn();
 }
+// 全局悬浮提示：跟随鼠标显示 data-tip 文案（浮动框，不受父级 overflow 裁剪）
+export function initTips() {
+  const tip = document.getElementById('tipbox');
+  if (!tip) return;
+  let shown = false;
+  document.addEventListener('mouseover', e => {
+    const t = e.target.closest('[data-tip]');
+    if (!t) { tip.classList.add('hidden'); shown = false; return; }
+    tip.textContent = t.getAttribute('data-tip') || '';
+    tip.classList.remove('hidden'); shown = true;
+  });
+  document.addEventListener('mousemove', e => {
+    if (!shown) return;
+    tip.style.left = (e.clientX + 12) + 'px';
+    tip.style.top = (e.clientY + 12) + 'px';
+  });
+  document.addEventListener('mouseleave', () => { tip.classList.add('hidden'); shown = false; });
+}
 function renderPedia(tab) {
   const body = document.getElementById('pp-body');
   if (tab === 'civil') { renderCivil(body); return; }
