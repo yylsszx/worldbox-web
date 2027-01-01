@@ -17,6 +17,9 @@ export function render(rdt, alpha) {
   ctx.scale(cam.zoom, cam.zoom);
   ctx.translate(-cam.x, -cam.y);
   const z = cam.zoom;
+  // 可视世界范围（含 2 格余量，覆盖震屏偏移），建筑/村名/皇冠按此裁剪
+  const vw0 = cam.x - cw / 2 / z - 2, vw1 = cam.x + cw / 2 / z + 2;
+  const vh0 = cam.y - ch / 2 / z - 2, vh1 = cam.y + ch / 2 / z + 2;
 
   // 瓦片（硬边像素风）
   ctx.imageSmoothingEnabled = false;
@@ -81,6 +84,7 @@ export function render(rdt, alpha) {
 
   // 建筑（像素小屋，屋顶按种族色；议事厅随文明阶段变大并挂旗）
   for (const b of S.buildings) {
+    if (b.x < vw0 || b.x > vw1 || b.y < vh0 || b.y > vh1) continue; // 视口外裁剪
     const spr = buildingSprite(b.race, b.hall);
     let stage = 0;
     if (b.hall) {
@@ -173,10 +177,12 @@ export function render(rdt, alpha) {
     const R = RACES[e.race];
     if (!R) continue; // 旧存档中已删除种族的实体安全跳过
     const s = e.child ? 0.62 : 1;
+    // LOD 体型系数按种族区分（原代码误写成 R.race —— RACES 表没有 race 字段，
+    // 恒为 undefined，导致狼/羊/牛/熊全部按 0.52 处理、提前被裁剪）
     const r = (R.big ? 1.5
-      : R.race === 'wolf' ? 0.6
-      : R.race === 'sheep' || R.race === 'cow' ? 0.66
-      : R.race === 'bear' ? 0.95
+      : e.race === 'wolf' ? 0.6
+      : e.race === 'sheep' || e.race === 'cow' ? 0.66
+      : e.race === 'bear' ? 0.95
       : 0.52) * s;
     if (r * z < 0.5) continue;
     // 脚下阴影（仅龙保留，其他生物去掉以减少视觉干扰）
@@ -242,6 +248,7 @@ export function render(rdt, alpha) {
     ctx.font = (12 / z) + 'px sans-serif';
     ctx.textAlign = 'center';
     for (const v of S.villages) {
+      if (v.x < vw0 || v.x > vw1 || v.y < vh0 || v.y > vh1) continue; // 视口外裁剪
       ctx.fillStyle = v.color;
       ctx.fillText(v.name || '', v.x + 0.5, v.y - 1.5);
     }
@@ -252,7 +259,9 @@ export function render(rdt, alpha) {
   if (z > 2) {
     for (const v of S.villages) {
       const L = v.leader;
-      if (L && !L.dead) ctx.drawImage(CROWN, L.x - 0.3, L.y - 1.15, 0.6, 0.6);
+      if (!L || L.dead) continue;
+      if (L.x < vw0 || L.x > vw1 || L.y < vh0 || L.y > vh1) continue; // 视口外裁剪
+      ctx.drawImage(CROWN, L.x - 0.3, L.y - 1.15, 0.6, 0.6);
     }
   }
 

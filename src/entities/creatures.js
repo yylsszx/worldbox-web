@@ -136,8 +136,9 @@ function nearestKindred(e, r) {
 function decide(e) {
   const R = RACES[e.race];
   // 灾害威胁：附近的天灾一律逃离（龙卷风/火山/陨石）
-  for (const o of S.entities) {
-    if (o.dead || (o.type !== 'tornado' && o.type !== 'volcano' && o.type !== 'meteor')) continue;
+  // 用每 tick 维护的 S.disasters 缓存，避免逐生物全量扫实体表
+  for (const o of S.disasters) {
+    if (o.dead) continue;
     const dx = o.x - e.x, dy = o.y - e.y;
     if (dx * dx + dy * dy < 49) { e.state = 'flee'; e.target = o; return; }
   }

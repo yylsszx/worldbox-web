@@ -46,18 +46,19 @@ export function joinVillage(e) {
   e.village = v.id;
 }
 export function tickVillages(dt) {
-  const counts = {};
-  for (const e of S.entities) if (e.type === 'creature' && e.village != null) counts[e.village] = (counts[e.village] || 0) + 1;
+  const counts = {}, members = {};
+  for (const e of S.entities) if (e.type === 'creature' && e.village != null) {
+    counts[e.village] = (counts[e.village] || 0) + 1;
+    (members[e.village] = members[e.village] || []).push(e);
+  }
   for (const v of S.villages) {
     v.pop = counts[v.id] || 0;
     // 王国首领：最年长的成年文明成员（人口≥3），死亡/离村则重选
     if (v.leader && (v.leader.dead || v.leader.village !== v.id)) v.leader = null;
     if (!v.leader && SMART.includes(v.race) && v.pop >= 3) {
       let best = null, maxAge = 0;
-      for (const e of S.entities) {
-        if (e.type === 'creature' && e.race === v.race && e.village === v.id && !e.dead && e.age >= e.mature && e.age > maxAge) {
-          best = e; maxAge = e.age;
-        }
+      for (const e of (members[v.id] || [])) {
+        if (!e.dead && e.age >= e.mature && e.age > maxAge) { best = e; maxAge = e.age; }
       }
       v.leader = best;
       if (best) logEvent('👑 ' + RACES[v.race].name + '族的「' + v.name + '」选出首领');
@@ -69,6 +70,19 @@ export function tickVillages(dt) {
       else logEvent('💀 ' + RACES[v.race].name + '族的' + STAGES[(v.stage || 0)].name + '衰落为' + STAGES[ns].name);
       v.stage = ns;
     }
+    // 废弃村庄：人口归零后建筑随时间逐渐坍塌，最终整村荒废。
+    // 不再让“鬼村”永久占用村庄名额（MAX_VILLAGE），30 个 tick 拆一栋，
+    // 期间新投放的同族生物仍可入村复兴。
+    if (v.pop === 0 && v.buildings.length) {
+      v.ruinT = (v.ruinT || 0) + dt;
+      if (v.ruinT >= 30) {
+        v.ruinT = 0;
+        const b = v.buildings.shift();
+        const bi = S.buildings.indexOf(b);
+        if (bi >= 0) S.buildings.splice(bi, 1);
+        burst(b.x, b.y, '#b08050', 6);
+      }
+    } else v.ruinT = 0;
     v.buildCd -= dt;
     // 拥挤驱动建房：人口达到房屋承载即扩建（与繁殖抑制同阈值，避免卡死）
     if (v.pop >= v.buildings.length * PER_HOUSE && v.buildings.length < MAX_HOUSES[v.stage] && v.buildCd <= 0 && SMART.includes(v.race)) {

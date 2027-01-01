@@ -132,3 +132,21 @@ python3 python/verify_pw.py            # e2e regression: world gen / tools / dis
 python3 python/sim_pw.py               # long civilization sim: reproduction / building / war / perf
 python3 python/stress_pw.py            # stress: fire + many entities + 8x speed fps
 ```
+
+## 🔧 v1.1 Fixes & Optimizations (Web deploy edition)
+
+**Bug fixes**
+- **Saving during battle failed** (critical): a fighting village leader's `target` chain could form a circular reference, making `JSON.stringify` throw `Converting circular structure to JSON` and losing the save. Leaders are now serialized as `leaderId` and resolved back to live entities on load.
+- **Building mis-attribution after load** (critical): the old proximity heuristic (same race within 7 tiles) dropped/mis-assigned outlying buildings of large kingdoms, collapsing village capacity and halting reproduction. Buildings are now restored by exact index, with the old heuristic kept as a fallback for legacy saves.
+- **Ghost leader after load**: the deserialized `leader` was a detached object — crowns floated at stale coordinates and leaders were never re-elected. Now resolved to live entities.
+- **Stale selection after load**: cross-world loads no longer keep invalid selections/panels.
+- **Animal LOD size check broken**: `render.js` used `R.race` (always `undefined` on the RACES table), so wolf/sheep/cow/bear all used the humanoid 0.52 factor and were culled too early. Now uses `e.race`.
+- **Ghost villages held slots forever**: villages whose population died out never collapsed, exhausting the 48-village cap. Empty-village buildings now decay every 30 ticks (still recoverable by newly spawned kin meanwhile).
+- **Volcano entity no-op double tick**: volcano entities had `cd: undefined` (NaN math in `tickVolcano`). They are render-only now; eruption cadence is driven by the `S.volcanoes` array.
+
+**Performance**
+- Disaster-threat scanning now uses a per-tick `S.disasters` cache (was a full entity-table scan per creature `decide()`, O(entities²)).
+- Leader election merged into the single-pass member table (was a full entity scan per leaderless village per tick).
+- Viewport culling for buildings, village names and crowns.
+
+All fixes were reproduced headlessly in Chrome, fixed, and regression-verified (incl. a 200-entity + 4-disaster + 8x-speed 15s stress run at 60 FPS with zero errors).

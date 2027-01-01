@@ -24,13 +24,21 @@ function tick(dt) {
   tickFires(dt);
   tickRains(dt);
   for (let i = 0; i < S.volcanoes.length; i++) tickVolcano(S.volcanoes[i], dt);
+  // 天灾缓存：每 tick 收集一次，供所有生物的威胁扫描共用
+  // （原实现每个生物 decide() 都全量扫实体表，O(实体²) 热点）
+  S.disasters.length = 0;
+  for (const e of S.entities) {
+    if (!e.dead && (e.type === 'tornado' || e.type === 'volcano' || e.type === 'meteor')) S.disasters.push(e);
+  }
   for (let i = S.entities.length - 1; i >= 0; i--) {
     const e = S.entities[i];
     if (e.dead) { S.entities.splice(i, 1); continue; }
     e.px = e.x; e.py = e.y; // 记录上一 tick 位置，渲染层据此做平滑插值（消除 1× 跳格）
     if (e.type === 'meteor') tickMeteor(e, dt);
     else if (e.type === 'tornado') tickTornado(e, dt);
-    else if (e.type === 'volcano') tickVolcano(e, dt);
+    // 火山实体只负责渲染（喷发节奏由 S.volcanoes 数组驱动）；
+    // 原实现把它也交给 tickVolcano，cd 为 NaN 白跑且永不结束
+    else if (e.type === 'volcano') { /* no-op：见上 */ }
     else tickEntity(e, dt);
     if (e.dead) S.entities.splice(i, 1);
   }

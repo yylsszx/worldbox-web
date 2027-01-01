@@ -10,6 +10,7 @@ export const S = {
   volcanoes: [],          // {x,y,cd}
   rains: [],              // {x,y,r,life}
   particles: [], lfx: [], // 粒子 / 闪电特效
+  disasters: [],          // 本 tick 的天灾实体缓存（龙卷风/火山/陨石），供威胁扫描共用
   cam: { x: W / 2, y: H / 2, zoom: 3.4, shake: 0 },
   tool: 'grass', brush: 2, tip: '',
   combat: 'normal',         // 交战模式：normal 普通(默认,兽人/熊/狼/龙交战) / peace 和平(生物互不攻击) / frenzy 狂暴(异族皆敌)
