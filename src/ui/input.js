@@ -96,6 +96,68 @@ cv.addEventListener('mousedown', onDown);
 window.addEventListener('mousemove', onMove);
 window.addEventListener('mouseup', onUp);
 cv.addEventListener('contextmenu', e => e.preventDefault());
+/* ---------------- 触屏支持 ----------------
+   单指 = 画笔绘制 / 点选实体（与鼠标左键一致）；
+   双指 = 平移 + 捏合缩放（转捏合时立即停笔，避免误画）。
+   鼠标指针不走这套（early-return），避免与 mouse 事件重复处理。 */
+const tp = new Map(); // pointerId -> {x,y}
+let pinch = null;
+cv.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 老浏览器无碍 */ }
+  tp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (tp.size === 2) {
+    input.drawing = false;
+    const v = [...tp.values()];
+    pinch = { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y), mx: (v[0].x + v[1].x) / 2, my: (v[0].y + v[1].y) / 2 };
+    return;
+  }
+  if (tp.size > 2) return;
+  const r = cv.getBoundingClientRect();
+  const w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+  input.mouse.x = w.x; input.mouse.y = w.y; input.mouse.in = true;
+  const hit = pickEntity(w.x, w.y);
+  if (hit) { selectEntity(hit); updateCursor(); return; }
+  selectEntity(null);
+  input.drawing = true;
+  brushAt(w.x, w.y, S.tool);
+  input.lastBrush = performance.now();
+  updateCursor();
+});
+cv.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' || !tp.has(e.pointerId)) return;
+  tp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && tp.size >= 2) {
+    const v = [...tp.values()];
+    const d = Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y);
+    const mx = (v[0].x + v[1].x) / 2, my = (v[0].y + v[1].y) / 2;
+    if (pinch.d > 0 && d > 0) {
+      const { min, max } = zoomLimits();
+      S.cam.zoom = clamp(S.cam.zoom * (d / pinch.d), min, max);
+    }
+    const dpr = cv.width / cv.clientWidth;
+    S.cam.x -= (mx - pinch.mx) * dpr / S.cam.zoom;
+    S.cam.y -= (my - pinch.my) * dpr / S.cam.zoom;
+    pinch.d = d; pinch.mx = mx; pinch.my = my;
+    return;
+  }
+  const r = cv.getBoundingClientRect();
+  const w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+  input.mouse.x = w.x; input.mouse.y = w.y; input.mouse.in = true;
+  const now = performance.now();
+  if (input.drawing && now - input.lastBrush > 26) {
+    brushAt(w.x, w.y, S.tool);
+    input.lastBrush = now;
+  }
+});
+const tpEnd = (e) => {
+  if (e.pointerType === 'mouse') return;
+  tp.delete(e.pointerId);
+  if (pinch && tp.size < 2) pinch = null;
+  if (tp.size === 0) { input.drawing = false; input.mouse.in = false; updateCursor(); }
+};
+cv.addEventListener('pointerup', tpEnd);
+cv.addEventListener('pointercancel', tpEnd);
 cv.addEventListener('wheel', e => {
   e.preventDefault();
   // 滚轮默认缩放视角（Chrome 下 Shift 滚轮会把量放到 deltaX，需兼容）；

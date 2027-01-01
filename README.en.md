@@ -149,4 +149,7 @@ python3 python/stress_pw.py            # stress: fire + many entities + 8x speed
 - Leader election merged into the single-pass member table (was a full entity scan per leaderless village per tick).
 - Viewport culling for buildings, village names and crowns.
 
-All fixes were reproduced headlessly in Chrome, fixed, and regression-verified (incl. a 200-entity + 4-disaster + 8x-speed 15s stress run at 60 FPS with zero errors).
+**Touch support (new)**
+- Fully playable on phones/tablets: one finger paints/selects exactly like the left mouse button; two fingers pan and pinch-zoom (drawing stops the instant a second finger lands). Mouse input is completely unaffected.
+
+All fixes and touch support were reproduced headlessly in Chrome, fixed, and regression-verified (incl. a 200-entity + 4-disaster + 8x-speed 15s stress run, synthetic-touch paint/pinch checks and a mouse regression pass, at 60 FPS with zero errors).
